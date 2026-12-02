@@ -1,0 +1,7 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><a class="brand" routerLink="/" aria-label="Radio Balu home"><img src="/assets/images/Radio-Balu-Logo.png" alt="Radio Balu" width="82" height="90"><span><strong>Radio Balu</strong><small>Country. Rock. Good company.</small></span></a>
+<nav aria-label="Main navigation"><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Listen</a><a routerLink="/recently-played" routerLinkActive="active">Recently played</a><a routerLink="/shows" routerLinkActive="active">Shows</a><a routerLink="/discover" routerLinkActive="active">Discover</a></nav><ion-button routerLink="/requests" class="request-link" fill="outline">Request a song</ion-button></header>
+<main id="main-content" tabindex="-1"><router-outlet /></main>
+<footer class="site-footer"><p>Radio Balu · Country, southern rock &amp; classic rock.</p><nav aria-label="Footer"><a routerLink="/about">About</a><a routerLink="/contact">Contact</a><a routerLink="/listen">Ways to listen</a><a routerLink="/privacy">Privacy</a><a routerLink="/admin">Station admin</a></nav><balu-privacy-preferences /></footer>
+<section class="persistent-player" aria-label="Radio player"><balu-player [player]="player" /></section>
+

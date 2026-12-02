@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "demo-radiobalu",
+    "production": "radiobalu-abaa4"
+  }
+}

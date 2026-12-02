@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {describe,it,expect} from 'vitest';import {normalizeProvider,approvedStream} from './normalize';import {STREAM_URL,LOGO_URL} from '../../contracts/src/station';
+describe('provider boundary',()=>{
+ it('normalizes the saved current and legacy migration fixtures',()=>{const read=(name:string)=>JSON.parse(readFileSync(new URL('../../../tests/fixtures/'+name,import.meta.url),'utf8'));const current=normalizeProvider(read('primcast.json'));expect(current.snapshot.artist).toBe('Flatland Cavalry');expect(current.history).toHaveLength(2);const legacy=normalizeProvider(read('primcast-legacy.json'));expect(legacy.snapshot.rawTitle).toBe('Current song');expect(legacy.snapshot.listeners).toBe(2);expect(legacy.snapshot.artwork.isFallback).toBe(true)});
+
+ it('maps current metadata and preserves zero listeners',()=>{const r=normalizeProvider({song:'Blackberry Smoke - Good One Comin On',listeners:0,connections:2,history:[{at:1795531396,title:'Boston - Amanda'}]},1800000000000);expect(r.snapshot.artist).toBe('Blackberry Smoke');expect(r.snapshot.title).toBe('Good One Comin On');expect(r.snapshot.listeners).toBe(0);expect(r.history[0]?.title).toBe('Boston - Amanda')});
+ it('preserves legacy title without inventing timestamps',()=>{const r=normalizeProvider({nowplaying:'Artist - Song',trackhistory:['Old song']});expect(r.snapshot.rawTitle).toBe('Artist - Song');expect(r.history).toEqual([])});
+ it('handles malformed response without pretending count zero or album art',()=>{const r=normalizeProvider({listeners:'2',song:null,history:null,coverart:'https://evil.example/x'});expect(r.snapshot.listeners).toBeNull();expect(r.snapshot.artwork).toEqual({url:LOGO_URL,source:'Radio Balu',isFallback:true})});
+ it('restricts stream URL to configured mounts',()=>{expect(approvedStream('javascript:alert(1)')).toBe(STREAM_URL);expect(approvedStream('https://evil.example/live')).toBe(STREAM_URL);expect(approvedStream('https://user:secret@listen.radio.primcast.com/c/media2/281/CountryMusic')).toBe(STREAM_URL)});
+ it('keeps jingles and rejects malformed history entries',()=>{const r=normalizeProvider({song:'Jingle "Radio Balu"',history:[{at:'today',title:'bad'},{at:1,title:null},{at:1795531396,title:'Jingle "Radio Balu"'}]});expect(r.snapshot.artist).toBeNull();expect(r.snapshot.title).toBe('Jingle "Radio Balu"');expect(r.history).toHaveLength(1)});
+});
+

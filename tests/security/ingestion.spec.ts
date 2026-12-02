@@ -1,0 +1,31 @@
+import {it,expect,afterAll} from 'vitest';
+import {initializeApp,deleteApp} from 'firebase-admin/app';import {getFirestore} from 'firebase-admin/firestore';
+import {archiveRepository} from '../../apps/backend/src/ingestion/repository';
+import {cleanAirplays} from '../../apps/backend/src/retention/airplays';
+import {ingestHistory} from '../../apps/backend/src/ingestion/history';
+import {ShareReferences} from '../../apps/backend/src/security/share-reference';
+import {generateKeyPairSync} from 'node:crypto';
+const app=initializeApp({projectId:'demo-radiobalu'},'ingestion-tests'),db=getFirestore(app),keys=generateKeyPairSync('ed25519'),signer=new ShareReferences('test',keys.privateKey,{test:keys.publicKey});
+afterAll(()=>deleteApp(app));
+it('replays a complete window idempotently and records a gap on failed polls',async()=>{
+ const now=1800000000000;
+ const tracks=Array.from({length:12},(_,i)=>({at:1800000000-i*180,title:i%2?'Artist - Repeat':'Jingle "Radio Balu"'}));
+ const read=async()=>({history:tracks});
+ const run=()=>ingestHistory({db,read,signer,now:()=>now});
+ await run();const first=await db.collection('airplays').get();expect(first.size).toBe(12);
+ const references=new Map(first.docs.map(doc=>[doc.id,doc.data()['shareReference']]));
+ await run();await run();const replay=await db.collection('airplays').get();expect(replay.size).toBe(12);
+ for(const doc of replay.docs)expect(doc.data()['shareReference']).toBe(references.get(doc.id));
+ await expect(ingestHistory({db,read:async()=>{throw Error('provider failed')},signer,now:()=>now+60000})).rejects.toThrow();
+ const health=(await db.doc('ingestion/balu').get()).data()!;expect(health['lastErrorCode']).toBe('PROVIDER_UNAVAILABLE');expect(health['leaseOwner']).toBeNull();
+ expect((await db.collection('ingestionGaps').get()).size).toBeGreaterThan(0);
+ const archive=archiveRepository(db);
+ const found=await archive.scan({from:new Date(now-3600000).toISOString(),to:new Date(now+1000).toISOString(),words:['repeat'],limit:20},null,now-90*86400000,201);
+ expect(found).toHaveLength(6);expect((await archive.get(found[0]!.id))?.rawTitle).toBe('Artist - Repeat');
+ await ingestHistory({db,read:async()=>({history:[{at:1800000000,title:'Other Artist - Collision'}]}),signer,now:()=>now});
+ expect((await db.collection('airplays').get()).size).toBe(13);
+ expect((await db.doc('ingestionGaps/collision-'+now).get()).exists).toBe(true);
+ expect((await cleanAirplays(db,()=>now+90*86400000)).deleted).toBe(13);
+ expect((await archive.get(found[0]!.id))).toBeNull();
+
+});
