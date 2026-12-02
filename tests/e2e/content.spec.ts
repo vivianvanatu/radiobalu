@@ -11,7 +11,7 @@ test('unpublishing denies direct HTML and removes upcoming references immediatel
 });
 test('published station information and homepage discoveries are available',async({page})=>{
  await page.goto('/about');await expect(page.getByRole('heading',{name:'About fixture station'})).toBeVisible();
- await page.getByRole('link',{name:'Radio Balu home'}).click();await expect(page.getByRole('heading',{name:'Synthetic discovery fixture'})).toBeVisible();
+ await page.getByRole('link',{name:/Radio Balu.*home/}).click();await expect(page.getByRole('heading',{name:'Synthetic discovery fixture'})).toBeVisible();
 });
 
 test('ambiguous local programming displays the chosen UTC instant and source zone',async({page,request})=>{

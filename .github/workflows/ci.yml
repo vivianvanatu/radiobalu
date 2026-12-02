@@ -1,0 +1,67 @@
+name: Web verification
+on:
+  pull_request:
+  push:
+    branches: [master, main, transition-to-apps]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Reviewed public deployment profile (synthetic by default)
+        default: tests/fixtures/deployment.preview.json
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEPLOYMENT_PROFILE: ${{ inputs.profile || 'tests/fixtures/deployment.preview.json' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/backend/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts
+      - run: node node_modules/@playwright/test/cli.js install --with-deps chrome
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:emulator
+      - run: npm run test:e2e
+      - name: Validate profile and prepare candidate
+        run: |
+          node scripts/verify-environment.mjs "$DEPLOYMENT_PROFILE"
+          node scripts/package-release.mjs "$DEPLOYMENT_PROFILE"
+          node scripts/verify-candidate.mjs
+          node scripts/smoke-candidate.mjs
+      - run: npm run test:functions-package
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: candidate-${{ github.sha }}
+          path: .release/candidate/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: failure()
+        with:
+          name: browser-diagnostics-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 3
+          if-no-files-found: ignore

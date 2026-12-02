@@ -8,6 +8,9 @@ if(existsSync(output))throw Error('Candidate output already exists. Use a new ch
 mkdirSync(output,{recursive:true});
 const workspace=join(output,'build-source');mkdirSync(workspace);
 for(const entry of ['angular.json','tsconfig.json','tsconfig.app.json','package.json','apps/radio/src','libs'])cpSync(join(root,entry),join(workspace,entry),{recursive:true});
+const angularPath=join(workspace,'angular.json'),angular=JSON.parse(readFileSync(angularPath,'utf8'));
+angular.projects.radiobalu.architect.build.options.styles=angular.projects.radiobalu.architect.build.options.styles.map(value=>typeof value==='string'&&value.startsWith('node_modules/')?join(root,value):value);
+writeFileSync(angularPath,JSON.stringify(angular));
 const frontend={production:true,apiBase:'/api/v1',analyticsEnabled:false,appCheckSiteKey:profile.appCheckSiteKey,firebase:profile.firebase};
 writeFileSync(join(workspace,'apps/radio/src/environments/environment.production.ts'),'export const environment='+JSON.stringify(frontend)+';\n');
 const build=spawnSync(process.execPath,[join(root,'node_modules/@angular/cli/bin/ng.js'),'build'],{cwd:workspace,stdio:'inherit'});
@@ -26,7 +29,7 @@ cpSync(join(root,'firebase'),join(output,'firebase'),{recursive:true});
 cpSync(join(root,'apps/radio/Dockerfile'),join(output,'Dockerfile'));
 writeFileSync(join(output,'firebase.json'),JSON.stringify(hostingConfiguration(profile),null,2)+'\n');
 writeFileSync(join(output,'environment.json'),JSON.stringify(profile,null,2)+'\n');
-writeFileSync(join(output,'functions/.env.'+profile.projectId),Object.entries({RADIO_ENV:profile.mode,RADIO_REGION:profile.region,STORAGE_BUCKET:profile.firebase.storageBucket,ALLOWED_ORIGINS:profile.origins.join(','),APP_CHECK_ALLOWED_APP_IDS:profile.firebase.appId}).map(([key,value])=>key+'='+value).join('\n')+'\n');
+writeFileSync(join(output,'functions/.env.'+profile.projectId),Object.entries({RADIO_ENV:profile.mode,RADIO_REGION:profile.region,STORAGE_BUCKET:profile.firebase.storageBucket,ALLOWED_ORIGINS:profile.origins.join(','),APP_CHECK_ALLOWED_APP_IDS:profile.firebase.appId,...(profile.functionServiceAccount?{RADIO_RUNTIME_SERVICE_ACCOUNT:profile.functionServiceAccount}:{}),...(profile.shareKeyId?{RADIO_SHARE_KEY_ID:profile.shareKeyId,RADIO_SHARE_PUBLIC_KEYS:JSON.stringify(profile.sharePublicKeys)}:{})}).map(([key,value])=>key+'='+value).join('\n')+'\n');
 if(resolve(workspace)!==resolve(root,'.release/candidate/build-source'))throw Error('Unexpected temporary build path');
 rmSync(workspace,{recursive:true,force:true});
 const hash=value=>createHash('sha256').update(value).digest('hex');
@@ -34,6 +37,6 @@ const files={};
 function inventory(directory){for(const name of readdirSync(directory).sort()){const path=join(directory,name),stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('Artifacts may not contain symbolic links');if(stat.isDirectory())inventory(path);else{const name=relative(output,path).split(sep).join('/');if(!name.startsWith('build-source/'))files[name]=hash(readFileSync(path))}}}
 inventory(output);
 const git=args=>{const result=spawnSync('git',args,{cwd:root,encoding:'utf8'});if(result.status!==0)throw Error('Git provenance unavailable');return result.stdout.trim()};
-const artifact={schemaVersion:1,sourceCommit:git(['rev-parse','HEAD']),dirty:!!git(['status','--porcelain']),mode:profile.mode,projectId:profile.projectId,deployable:profile.deployable,files};
+const artifact={schemaVersion:1,retentionContract:1,routingContract:1,sourceCommit:git(['rev-parse','HEAD']),dirty:!!git(['status','--porcelain']),mode:profile.mode,projectId:profile.projectId,deployable:profile.deployable,files};
 writeFileSync(join(output,'artifact.json'),JSON.stringify(artifact,null,2)+'\n');
 console.log('Candidate prepared at '+relative(root,output)+'; no remote actions performed.');

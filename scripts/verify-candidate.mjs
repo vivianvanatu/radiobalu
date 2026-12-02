@@ -3,7 +3,7 @@ export function verifyCandidate(directory,{remote=false,commit}={}){
  const root=resolve(directory),artifact=JSON.parse(readFileSync(resolve(root,'artifact.json'),'utf8'));
  if(artifact.schemaVersion!==1||!/^[a-f0-9]{40}$/.test(artifact.sourceCommit)||!artifact.files||typeof artifact.files!=='object')throw Error('Invalid candidate manifest');
  if(commit&&artifact.sourceCommit!==commit)throw Error('Candidate commit does not match');
- if(remote&&(artifact.dirty||!artifact.deployable))throw Error('Only clean, deployable candidates may be promoted');
+ if(remote&&(artifact.dirty||!artifact.deployable||artifact.retentionContract!==1||artifact.routingContract!==1))throw Error('Only clean, deployable candidates may be promoted');
  const found=new Set();
  function visit(dir){for(const name of readdirSync(dir)){const path=resolve(dir,name),stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('Candidate symbolic links are forbidden');if(stat.isDirectory())visit(path);else{
  const key=relative(root,path).split(sep).join('/');if(key==='artifact.json')continue;

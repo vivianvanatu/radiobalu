@@ -11,5 +11,5 @@ export function parseRevision(value:unknown):number{
  if(typeof value!=='string'||!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value)))throw new ApiError(400,'INVALID_REVISION','A numeric If-Match revision is required');
  return Number(value);
 }
-export function parse<T>(schema:z.ZodType<T,z.ZodTypeDef,unknown>,value:unknown):T{const result=schema.safeParse(value);if(!result.success)throw new ApiError(400,'INVALID_INPUT','Please check the highlighted fields',Object.fromEntries(result.error.issues.map(i=>[i.path.join('.')||'form',i.message])));return result.data;}
+export function parse<T>(schema:z.ZodType<T,unknown>,value:unknown):T{const result=schema.safeParse(value);if(!result.success)throw new ApiError(400,'INVALID_INPUT','Please check the highlighted fields',Object.fromEntries(result.error.issues.map(i=>[i.path.join('.')||'form',i.message])));return result.data;}
 

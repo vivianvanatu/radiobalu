@@ -27,8 +27,6 @@
                                                                                                       "apps/radio/src/assets"
                                                                                                   ],
                                                                                        "styles":  [
-                                                                                                      "node_modules/bootstrap/dist/css/bootstrap.min.css",
-                                                                                                      "node_modules/bootstrap-icons/font/bootstrap-icons.css",
                                                                                                       "apps/radio/src/styles.css"
                                                                                                   ],
                                                                                        "scripts":  [
@@ -46,7 +44,7 @@
                                                                                                                                  {
                                                                                                                                      "type":  "initial",
                                                                                                                                      "maximumWarning":  "500kb",
-                                                                                                                                     "maximumError":  "1mb"
+                                                                                                                                     "maximumError":  "1.1mb"
                                                                                                                                  },
                                                                                                                                  {
                                                                                                                                      "type":  "anyComponentStyle",

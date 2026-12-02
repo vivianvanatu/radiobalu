@@ -1,3 +1,4 @@
+import {setGlobalOptions} from 'firebase-functions/v2';
 import {onRequest} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {defineSecret} from 'firebase-functions/params';
@@ -10,6 +11,7 @@ import {createRuntime} from './runtime.js';
 const shareKey=defineSecret('RADIO_SHARE_PRIVATE_KEY'),cursorKey=defineSecret('RADIO_CURSOR_KEY');
 const submissionKey=defineSecret('RADIO_SUBMISSION_HMAC_KEY');
 const region=process.env['RADIO_REGION']||'europe-west1';
+if(process.env['RADIO_RUNTIME_SERVICE_ACCOUNT'])setGlobalOptions({serviceAccount:process.env['RADIO_RUNTIME_SERVICE_ACCOUNT']});
 let runtime:ReturnType<typeof createRuntime>|undefined;
 function getRuntime(){return runtime||=createRuntime()}
 // Definitions only: importing this module does not initialize remote SDKs or start jobs.

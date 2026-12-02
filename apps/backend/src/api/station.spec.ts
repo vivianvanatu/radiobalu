@@ -3,7 +3,7 @@ import request from 'supertest';
 import {createApp} from './index';
 import {readConfig} from '../config';
 import {mountStation} from './station';
-import {stationConfigSchema,stationConfig} from '../../../../libs/contracts/src/station';
+import {stationConfigSchema,stationConfig} from '../../../../libs/contracts/src/station-config';
 describe('station public projection',()=>{
  it('exposes approved station identity without upstream or server configuration',async()=>{
  const app=createApp({config:readConfig({}),admin:{verify:async()=>{throw Error('unused')},active:async()=>false},mount:mountStation});

@@ -1,29 +1,83 @@
 {
-  "firestore": {
-    "rules": "firebase/firestore.rules",
-    "indexes": "firebase/firestore.indexes.json"
-  },
-  "storage": {
-    "rules": "firebase/storage.rules"
-  },
-  "emulators": {
-    "auth": {
-      "host": "127.0.0.1",
-      "port": 9099
-    },
-    "firestore": {
-      "host": "127.0.0.1",
-      "port": 8080
-    },
-    "storage": {
-      "host": "127.0.0.1",
-      "port": 9199
-    },
-    "ui": {
-      "enabled": true,
-      "host": "127.0.0.1",
-      "port": 4000
-    },
-    "singleProjectMode": true
-  }
+    "firestore":  {
+                      "rules":  "firebase/firestore.rules",
+                      "indexes":  "firebase/firestore.indexes.json"
+                  },
+    "storage":  {
+                    "rules":  "firebase/storage.rules"
+                },
+    "emulators":  {
+                      "auth":  {
+                                   "host":  "127.0.0.1",
+                                   "port":  9099
+                               },
+                      "firestore":  {
+                                        "host":  "127.0.0.1",
+                                        "port":  8080
+                                    },
+                      "storage":  {
+                                      "host":  "127.0.0.1",
+                                      "port":  9199
+                                  },
+                      "ui":  {
+                                 "enabled":  true,
+                                 "host":  "127.0.0.1",
+                                 "port":  4000
+                             },
+                      "singleProjectMode":  true
+                  },
+    "functions":  [
+                      {
+                          "runtime":  "nodejs22",
+                          "predeploy":  [
+                                            "node scripts/refuse-root-deploy.mjs"
+                                        ],
+                          "source":  "apps/backend",
+                          "codebase":  "radiobalu"
+                      }
+                  ],
+    "hosting":  {
+                    "predeploy":  [
+                                      "node scripts/refuse-root-deploy.mjs"
+                                  ],
+                    "public":  ".release/candidate/browser",
+                    "headers":  [
+                                    {
+                                        "headers":  [
+                                                        {
+                                                            "key":  "Cache-Control",
+                                                            "value":  "no-store"
+                                                        },
+                                                        {
+                                                            "key":  "X-Robots-Tag",
+                                                            "value":  "noindex,nofollow"
+                                                        }
+                                                    ],
+                                        "source":  "**"
+                                    }
+                                ],
+                    "rewrites":  [
+                                     {
+                                         "function":  {
+                                                          "region":  "europe-west1",
+                                                          "pinTag":  true,
+                                                          "functionId":  "api"
+                                                      },
+                                         "source":  "/api/**"
+                                     },
+                                     {
+                                         "run":  {
+                                                     "region":  "europe-west1",
+                                                     "serviceId":  "radiobalu-ssr",
+                                                     "pinTag":  true
+                                                 },
+                                         "source":  "**"
+                                     }
+                                 ],
+                    "ignore":  [
+                                   "firebase.json",
+                                   "**/.*",
+                                   "**/node_modules/**"
+                               ]
+                }
 }

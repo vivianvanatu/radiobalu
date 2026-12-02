@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {randomUUID} from 'node:crypto';import {DateTime} from 'luxon';import {Timestamp,type Firestore,type Transaction} from 'firebase-admin/firestore';
 import {contentSchemas,scheduleSeriesSchema,type ContentType} from '../../../../libs/contracts/src/content.js';import {ApiError,parse,idSchema} from '../../../../libs/contracts/src/common.js';import {materializeSeries} from './schedule.js';
-const editorialSchemas:Record<ContentType,z.AnyZodObject>=contentSchemas;
+const editorialSchemas:Record<ContentType,z.ZodObject<any,any>>=contentSchemas;
 export function editorialInput(type:ContentType,input:unknown):Record<string,unknown>{return parse(editorialSchemas[type].omit({status:true,revision:true}),input) as Record<string,unknown>}
 const audit=(actor:string,action:string,type:string,id:string,revision:number,at:Timestamp)=>({actorUid:actor,action,targetType:type,targetId:id,revision,at});
 async function validatePublication(tx:Transaction,db:Firestore,type:ContentType,value:Record<string,unknown>){
