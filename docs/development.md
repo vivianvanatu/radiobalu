@@ -7,3 +7,5 @@ The intended verification commands are npm run test:unit, npm run test:angular, 
 Firebase security tests require Java21 and emulator download access. Use only demo-radiobalu for tests; scripts reject a production project override. CHROME_BIN may select the local Chrome binary; Playwright uses installed Chrome rather than installing another browser.
 
 npm run dev:emulators starts local Firebase services; npm run dev:backend starts the API; npm run dev:web starts Angular with its /api proxy. No server starts against production implicitly. Do not copy service-account credentials into the workspace. Native tools and builds are deferred until the Android stage.
+
+The emulator launchers automatically select compatible Node 22 and Java 21+ from .tools, JAVA_HOME or PATH, and add their bin directories only to child processes. They do not change system PATH or download runtimes. npm run test:tooling checks runtime discovery, Windows PATH handling and demo-only target validation. Both npm run dev:emulators and npm run test:emulator use this launcher.

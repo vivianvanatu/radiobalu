@@ -8,13 +8,14 @@ export function createApp(options:{config:Config;admin:AdminAccess;mount?:(app:E
  app.use((req,res,next)=>{
  res.locals['requestId']=randomUUID();res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');
  const origin=req.get('origin');if(origin){if(!options.config.origins.includes(origin)){next(new ApiError(403,'ORIGIN_DENIED','This origin is not allowed'));return}res.set('Access-Control-Allow-Origin',origin);res.vary('Origin');}
- res.set('Access-Control-Allow-Headers','Authorization,Content-Type,If-Match,Idempotency-Key,X-Firebase-AppCheck');res.set('Access-Control-Allow-Methods','GET,HEAD,POST,PATCH,OPTIONS');
+ res.set('Access-Control-Allow-Headers','Authorization,Content-Type,If-Match,Idempotency-Key,X-Firebase-AppCheck,X-Upload-Token');res.set('Access-Control-Allow-Methods','GET,HEAD,POST,PATCH,PUT,OPTIONS');
  if(req.method==='OPTIONS'){res.sendStatus(204);return}next();
  });
+ app.use('/api/v1/admin',requireAdmin(options.admin));
+ app.use('/api/v1/admin/media/uploads/:id/content',express.raw({type:()=>true,limit:'5mb'}));
  app.use('/api/v1/submissions',express.json({limit:'16kb',strict:true}));
  app.use(express.json({limit:'256kb',strict:true}));
  app.get('/api/v1/health',(_req,res)=>{res.json({data:{status:'ok',environment:options.config.mode}})});
- app.use('/api/v1/admin',requireAdmin(options.admin));
  app.get('/api/v1/admin/identity',(_req,res)=>{res.json({data:{uid:res.locals['identity'].uid,role:'admin'}})});
  options.mount?.(app);
  app.use((_req,_res,next)=>next(new ApiError(404,'NOT_FOUND','This resource is unavailable')));

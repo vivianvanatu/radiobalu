@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {context} from './context.js';
 import {cleanSubmissions} from './retention/submissions.js';
 import {cleanAirplays} from './retention/airplays.js';
+import {refreshSchedules} from './content/refresh.js';
 import {createRuntime} from './runtime.js';
 const shareKey=defineSecret('RADIO_SHARE_PRIVATE_KEY'),cursorKey=defineSecret('RADIO_CURSOR_KEY');
 const submissionKey=defineSecret('RADIO_SUBMISSION_HMAC_KEY');
@@ -21,3 +22,4 @@ export const api=onRequest({region,maxInstances:5,timeoutSeconds:30,secrets:[sha
 export const ingestAirplays=onSchedule({schedule:'every 1 minutes',timeZone:'UTC',region,maxInstances:1,timeoutSeconds:60,retryCount:3,secrets:[shareKey,cursorKey]},async()=>{await getRuntime().ingest()});
 export const removeExpiredAirplays=onSchedule({schedule:'every 60 minutes',timeZone:'UTC',region,maxInstances:1,timeoutSeconds:60,retryCount:3},async()=>{await cleanAirplays(context().db)});
 export const removeExpiredSubmissions=onSchedule({schedule:'every 60 minutes',timeZone:'UTC',region,maxInstances:1,timeoutSeconds:60,retryCount:3},async()=>{await cleanSubmissions(context().db)});
+export const refreshProgramming=onSchedule({schedule:'every 60 minutes',timeZone:'UTC',region,maxInstances:1,timeoutSeconds:60,retryCount:3},async()=>{await refreshSchedules(context().db)});

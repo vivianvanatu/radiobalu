@@ -7,4 +7,4 @@ const runtime=createRuntime();
 runtime.app.listen(8787,'127.0.0.1',()=>console.log('Radio Balu demo API: http://127.0.0.1:8787'));
 const ingest=()=>void runtime.ingest().catch(()=>console.warn('Provider history refresh unavailable'));
 ingest();setInterval(ingest,60000);
-setInterval(()=>void Promise.all([runtime.cleanAirplays(),runtime.cleanSubmissions()]).catch(()=>console.warn('Airplay cleanup unavailable')),3600000);
+setInterval(()=>void Promise.all([runtime.cleanAirplays(),runtime.cleanSubmissions(),runtime.refreshSchedules()]).catch(()=>console.warn('Airplay cleanup unavailable')),3600000);

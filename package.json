@@ -3,6 +3,7 @@
     "version":  "1.0.0",
     "scripts":  {
                     "start":  "ng serve --host 127.0.0.1 --proxy-config proxy.conf.json",
+                    "seed:emulators": "node scripts/seed-emulators.mjs",
                     "build:web":  "ng build",
                     "dev:backend":  "tsx apps/backend/src/dev.ts",
                     "build:backend":  "tsc -p apps/backend/tsconfig.json",
@@ -10,12 +11,13 @@
                     "ng":  "ng",
                     "build":  "node scripts/build.mjs",
                     "test:e2e":  "playwright test",
-                    "dev:emulators":  "firebase emulators:start --project demo-radiobalu --only auth,firestore,storage",
-                    "test":  "npm run test:unit \u0026\u0026 npm run test:angular",
+                    "dev:emulators":  "node scripts/start-emulators.mjs",
+                    "test":  "npm run test:tooling \u0026\u0026 npm run test:unit \u0026\u0026 npm run test:angular",
                     "dev:web":  "ng serve --host 127.0.0.1 --proxy-config proxy.conf.json",
                     "test:security":  "vitest run --config vitest.security.config.mts",
                     "test:unit":  "vitest run",
-                    "test:emulator":  "node scripts/test-emulators.mjs"
+                    "test:emulator":  "node scripts/test-emulators.mjs",
+                    "test:tooling": "node --test scripts/emulator-env.test.mjs scripts/emulator-runtime.test.mjs"
                 },
     "private":  true,
     "dependencies":  {

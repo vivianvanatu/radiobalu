@@ -17,6 +17,6 @@ export const routes:Routes=[
  {path:'discover/:slug',loadComponent:contentView,resolve:{editorial:contentResolver},data:{collection:'articles'}},
  ...[['about','about','About Radio Balu'],['contact','contact','Contact the station'],['listen','listening-help','Ways to listen'],['privacy','privacy','Privacy']].map(([path,pageKey,title])=>({path,loadComponent:contentView,resolve:{editorial:contentResolver},data:{collection:'pages',pageKey,title}})),
  {path:'requests',loadComponent:()=>import('./pages/requests/requests.page').then(module=>module.RequestsPage)},
- {path:'admin',component:EmptyPage,data:{title:'Station administration'}},
+ {path:'admin',loadChildren:()=>import('./admin/admin.routes').then(module=>module.adminRoutes)},
  {path:'**',component:EmptyPage,data:{title:'Page not found'},resolve:{status:()=>{const response=inject(RESPONSE_INIT,{optional:true});if(response)response.status=404;inject(SeoService).set('Page not found','Listen live to Radio Balu.','/',404);return 404}}}
 ];

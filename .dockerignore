@@ -6,3 +6,6 @@ coverage
 test-results
 *.log
 .env*
+
+.release
+gha-creds-*.json

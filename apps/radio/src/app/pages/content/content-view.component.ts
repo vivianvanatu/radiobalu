@@ -2,9 +2,9 @@ import {Component,inject} from '@angular/core';import {DatePipe} from '@angular/
 @Component({selector:'balu-content-view',standalone:true,imports:[DatePipe,RouterLink],template:`
 @if(result().status!==200){<section class="page-heading"><h1>{{result().status===404?'Page not found':'This page is temporarily unavailable'}}</h1><p>{{result().status===404?'This page may not have been published yet.':'Please try again later.'}}</p><a class="text-link" routerLink="/">Listen live</a></section>}@else{
 @if(result().item;as item){<article class="editorial-page"><p class="eyebrow">{{collection==='articles'?'DISCOVER RADIO BALU':collection==='shows'?'ON THE STATION':'RADIO BALU'}}</p><h1>{{item.title}}</h1>@if(item.summary||item.excerpt){<p class="editorial-intro">{{item.summary||item.excerpt}}</p>}
-@if(item.image;as image){<figure><img [src]="image.url" alt=""><figcaption>{{image.source}}</figcaption></figure>}
+@if(item.image;as image){<figure><img [src]="image.url" (error)="hideImage($event)" alt=""><figcaption>{{image.source}}</figcaption></figure>}
 @for(block of item.blocks||[];track $index){@switch(block.type){@case('paragraph'){<p>{{block.text}}</p>}@case('heading'){<h2>{{block.text}}</h2>}@case('list'){<ul>@for(line of block.items;track $index){<li>{{line}}</li>}</ul>}@case('link'){<p><a [href]="block.href" target="_blank" rel="noopener noreferrer">{{block.text}} <span class="sr-only">(opens in a new tab)</span></a></p>}}}
-@for(image of item.approvedMedia||[];track image.url){<figure><img [src]="image.url" alt=""><figcaption>{{image.source}}</figcaption></figure>}
+@for(image of item.approvedMedia||[];track image.url){<figure><img [src]="image.url" (error)="hideImage($event)" alt=""><figcaption>{{image.source}}</figcaption></figure>}
 @for(person of item.presenters||[];track person.slug){<section class="presenter"><h2>{{person.displayName}}</h2>@if(person.biography){<p>{{person.biography}}</p>}</section>}
 </article>}@else{
 <section class="page-heading"><p class="eyebrow">{{collection==='shows'?'MAKE TIME FOR YOUR MUSIC':'TAKE A CLOSER LISTEN'}}</p><h1>{{title}}</h1><p>{{collection==='shows'?'Explore the station’s published shows and upcoming schedule.':'Music picks and stories from Radio Balu.'}}</p></section>
@@ -18,5 +18,6 @@ export class ContentViewComponent{
  private route=inject(ActivatedRoute);private router=inject(Router);
  readonly collection=this.route.snapshot.data['collection'] as string;readonly title=this.route.snapshot.data['title'] as string;
  readonly result=toSignal(this.route.data.pipe(map(data=>data['editorial'] as EditorialResult)),{initialValue:this.route.snapshot.data['editorial'] as EditorialResult});
+ hideImage(event:Event){const figure=(event.target as HTMLImageElement).closest('figure');if(figure)figure.hidden=true}
  more(){void this.router.navigate([],{relativeTo:this.route,queryParams:{cursor:this.result().page.nextCursor},queryParamsHandling:'merge'})}
 }
