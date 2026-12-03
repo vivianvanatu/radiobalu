@@ -5,7 +5,7 @@ export function readConfig(env:Record<string,string|undefined>){
  if(['staging','production'].includes(mode)&&(projectId!=='radiobalu-abaa4'||env['FIRESTORE_EMULATOR_HOST']||env['FIREBASE_AUTH_EMULATOR_HOST']||env['FIREBASE_STORAGE_EMULATOR_HOST']))throw Error('Hosted project or emulator isolation failed');
  if(mode==='preview'&&(projectId==='radiobalu-abaa4'||projectId.startsWith('demo-')))throw Error('Preview requires a dedicated non-production project');
  return {mode,projectId,local:mode==='local',region:env['RADIO_REGION']||'europe-west1',
- origins:(env['ALLOWED_ORIGINS']||(mode==='local'?'http://127.0.0.1:4200,http://localhost:4200':mode==='staging'?'https://radiobalu-abaa4.web.app,https://radiobalu-abaa4.firebaseapp.com':'https://radiobalu.com')).split(','),
+ origins:(env['ALLOWED_ORIGINS']||(mode==='local'?'http://127.0.0.1:4200,http://localhost:4200':'https://'+projectId+'.web.app,https://'+projectId+'.firebaseapp.com')).split(','),
  metadataUrl:'https://media2.streambrothers.com:2020/json/stream/8016',
  streamUrl:'https://listen.radio.primcast.com/c/media2/281/CountryMusic',
  bucket:env['STORAGE_BUCKET']||(['staging','production'].includes(mode)?'radiobalu-abaa4.firebasestorage.app':projectId+'.appspot.com')};

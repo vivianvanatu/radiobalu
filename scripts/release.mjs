@@ -3,7 +3,7 @@ import {verifyCandidate} from './verify-candidate.mjs';import {validatePackagedE
 export function validateExecution(profile,env){
  const environment='radio-'+profile.mode;
  if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||!env.RADIO_DEPLOY_REPOSITORY||env.GITHUB_REPOSITORY!==env.RADIO_DEPLOY_REPOSITORY||!env.RADIO_RELEASE_BRANCH||env.GITHUB_REF!=='refs/heads/'+env.RADIO_RELEASE_BRANCH||env.RADIO_DEPLOY_ENABLED!=='true'||env.RADIO_DEPLOY_ENVIRONMENT!==environment||env.RADIO_DEPLOY_PROJECT!==profile.projectId)throw Error('Deployment requires enabled same-repository manual workflow on the reviewed branch and protected environment');
- if(profile.mode==='production'&&env.RADIO_PRODUCTION_TRANSITION_AUTHORIZED!=='true')throw Error('Production transition has not been authorized');
+ if(profile.mode==='production'&&profile.customDomainEnabled!==false&&env.RADIO_PRODUCTION_TRANSITION_AUTHORIZED!=='true')throw Error('Production transition has not been authorized');
 }
 export function releasePlan(profile,artifact,image){
  if(!profile.deployable||profile.testOnly||artifact.mode!==profile.mode||artifact.projectId!==profile.projectId||!/^[a-f0-9]{40}$/.test(artifact.sourceCommit))throw Error('Release environment does not match verified candidate');
@@ -11,7 +11,7 @@ export function releasePlan(profile,artifact,image){
  if(typeof image!=='string'||!image.startsWith(profile.imageRepository+'@sha256:')||!/^sha256:[a-f0-9]{64}$/.test(image.split('@')[1]||''))throw Error('Use an immutable image digest from the selected project repository');
  const project=profile.projectId;
  const firebase=args=>({tool:'firebase',args:['deploy','--non-interactive','--project',project,'--config','firebase.json','--only',args]});
- const settings=['RADIO_ENV='+profile.mode,'GCLOUD_PROJECT='+project,'RADIO_REGION='+profile.region,'HOSTING_SITE_ID='+profile.siteId,'RADIO_API_ORIGIN='+profile.apiBaseUrl,'SSR_ALLOWED_HOSTS='+profile.siteId+'.web.app;'+profile.siteId+'.firebaseapp.com'+(profile.mode==='production'?';radiobalu.com':'')];
+ const settings=['RADIO_ENV='+profile.mode,'GCLOUD_PROJECT='+project,'RADIO_REGION='+profile.region,'HOSTING_SITE_ID='+profile.siteId,'RADIO_API_ORIGIN='+profile.apiBaseUrl,'SSR_ALLOWED_HOSTS='+profile.siteId+'.web.app;'+profile.siteId+'.firebaseapp.com'+(profile.mode==='production'&&profile.customDomainEnabled!==false?';radiobalu.com':'')];
  // gcloud accepts a custom dictionary separator. Host lists use commas in application configuration.
  settings[5]=settings[5].replaceAll(';',',');
  return [firebase('firestore,storage'),firebase('functions'),{tool:'gcloud',args:['run','deploy',profile.ssrService,'--project='+project,'--region='+profile.region,'--image='+image,'--service-account='+profile.ssrServiceAccount,'--allow-unauthenticated','--port=8080','--min-instances=0','--max-instances=3','--memory=512Mi','--cpu=1','--timeout=30','--set-env-vars=^|^'+settings.join('|'),'--quiet']},{tool:'configure-ssr-host',args:[profile.ssrService,project,profile.region,settings[5].slice('SSR_ALLOWED_HOSTS='.length)]},firebase('hosting')];

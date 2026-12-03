@@ -1,5 +1,5 @@
 {
-  "mode": "staging",
+  "mode": "production",
   "projectId": "radiobalu-abaa4",
   "siteId": "radiobalu-abaa4",
   "region": "europe-west1",
@@ -14,5 +14,6 @@
     "messagingSenderId": "565036617862",
     "appId": "1:565036617862:web:acd4dbd968adf2785c0107",
     "measurementId": "G-VDDJMXZQTK"
-  }
+  },
+  "customDomainEnabled": false
 }

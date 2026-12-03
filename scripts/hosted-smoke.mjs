@@ -5,6 +5,6 @@ for(const [path,status]of [['/',200],['/api/v1/health',200],['/api/v1/admin/subm
  const response=await fetch(profile.apiBaseUrl+path,{redirect:'manual',signal:AbortSignal.timeout(30000)});
  if(response.status!==status||!response.headers.get('cache-control')?.includes('no-store'))throw Error('Hosted route/cache check failed: '+path);
  if(path==='/api/v1/health'&&(await response.json()).data.environment!==mode)throw Error('Hosted API environment mismatch');
- if((mode!=='production'||path==='/admin')&&!response.headers.get('x-robots-tag')?.includes('noindex'))throw Error('Hosted noindex policy missing: '+path);
+ if((mode!=='production'||profile.customDomainEnabled===false||path==='/admin')&&!response.headers.get('x-robots-tag')?.includes('noindex'))throw Error('Hosted noindex policy missing: '+path);
 }
 console.log('Hosted routing and anonymous/private-boundary smoke passed; audio, Google sign-in, App Check, retention and rollback acceptance still require recorded exercises.');

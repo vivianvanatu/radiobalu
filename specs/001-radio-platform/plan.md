@@ -1,3 +1,5 @@
+Owner correction (2026-12-03): radiobalu-abaa4 is production immediately, using the radio-production environment and production profile on the Firebase URL. customDomainEnabled:false defers domain activation only. Earlier references to staging for this project are superseded; independent preview isolation remains.
+
 # Implementation Plan: Radio Balu Platform
 
 **Date**: 2026-11-24 | **Spec**: [spec.md](spec.md)

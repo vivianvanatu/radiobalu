@@ -187,6 +187,10 @@ Run applicable T087–T091 before each selected product release, not after publi
 - [ ] T091 Before T071, run implemented quickstart scenarios for the selected candidate and reconcile applicable FR/SC against pre-release evidence in docs/validation/release-evidence.md, requiring completed T070 and applicable T087–T090 results; explicitly separate future cutover/mobile/Phase3/post-launch observations so this gate has no dependency cycle; update specs/001-radio-platform/quickstart.md only to match actual runnable commands and leave unperformed remote/device checks open.
 - [ ] T092 After authorized production analytics activation, establish the 30-day conversion/active-listening/return/acquisition baseline in docs/validation/audience-baseline.md with consent limitations and separate provider-wide statistics; do not claim growth from implementation alone.
 
+## Owner correction: production project (2026-12-03)
+
+radiobalu-abaa4 is production now, using radio-production, release.yml and deployment/radiobalu.production.json. The default Firebase URL is its current production host; customDomainEnabled:false delays custom-domain origins/canonical/indexing until actual cutover. The staging workflow/profile/alias were removed. This supersedes earlier staging classification, not the requirement to keep old Pages content/DNS intact or verify the deployed app. No cloud environment was renamed remotely.
+
 ## Owner update: deployment inputs (2026-12-03)
 
 The solo owner removed the committed reviewer evidence JSON requirement. Deployment workflows now accept only the tested CI run ID and candidate SHA; no evidence path, reviewer attestation or JSON acceptance booleans are checked by the release script. Existing artifact integrity, explicit project/branch/environment configuration and production-transition authorization checks remain. Operational/test documentation remains useful but is not a pipeline input.

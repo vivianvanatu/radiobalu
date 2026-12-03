@@ -1,10 +1,12 @@
 # Firebase release preparation
 
+Owner correction (2026-12-03): radiobalu-abaa4 is the production project now. Use radio-production, release.yml and deployment/radiobalu.production.json. The production profile sets customDomainEnabled:false while the app uses its Firebase URL; connecting the domain remains a later action. Earlier staging references below are superseded by [production setup](firebase-production.md).
+
 Updated 2026-12-03: the owner selected radiobalu-abaa4 for project-URL staging now and custom-domain cutover later. Read-only inspection attempts did not establish access: the Firebase CLI account does not list this project, and Firestore returned HTTP403 SERVICE_DISABLED. Database region, billing, IAM and readiness remain unverified. No resources were provisioned or workflow remotely executed. T069/T070/T071 remain open. See [project-URL staging](firebase-staging.md).
 
 ## Current behavior
 
-Pages publishing on master is now disabled; the existing gh-pages site remains served until domain cutover. The staging.yml, preview.yml and release.yml workflows accept manual dispatch only and require explicit repository and protected-environment variables. Committing these files does not turn on Firebase deployment. Do not enable production while its acceptance gates are open. Default local Firebase alias remains demo-radiobalu.
+Pages publishing on master is now disabled; the existing gh-pages site remains served until domain cutover. The preview.yml and release.yml workflows accept manual dispatch only and require explicit repository and protected-environment variables. Committing these files does not turn on Firebase deployment. Do not enable production while its acceptance gates are open. Default local Firebase alias remains demo-radiobalu.
 
 Web verification CI produces a candidate only after locked installs, build, unit, Angular, emulator, browser and isolated SSR/Functions packaging checks. The default profile is synthetic and cannot deploy. A deployment selects an exact successful CI run and full source SHA, rejects fork/PR/other-workflow runs, checks the GitHub archive digest, extracts bounded regular files, then checks the candidate file inventory. It never rebuilds TypeScript or frontend assets. Docker packages the tested SSR output. Functions use the tested independent lockfile. Deployments use immutable container digests.
 
@@ -28,9 +30,9 @@ Create RADIO_SHARE_PRIVATE_KEY, RADIO_CURSOR_KEY and RADIO_SUBMISSION_HMAC_KEY i
 
 ## GitHub and OIDC setup
 
-Repository variables: RADIO_DEPLOY_REPOSITORY must equal the exact owner/repository, and RADIO_RELEASE_BRANCH must name the reviewed branch. Do not assume master/main. Define protected environments radio-staging, radio-preview and radio-production with allowed deployment branches. Required reviewers are optional for this solo-owner repository; no separate reviewer is required by the pipeline. Environment protection is configured in GitHub settings, not created by this YAML.
+Repository variables: RADIO_DEPLOY_REPOSITORY must equal the exact owner/repository, and RADIO_RELEASE_BRANCH must name the reviewed branch. Do not assume master/main. Define environments radio-preview and radio-production with allowed deployment branches. Required reviewers are optional for this solo-owner repository; no separate reviewer is required by the pipeline. Environment protection is configured in GitHub settings, not created by this YAML.
 
-Each environment defines RADIO_DEPLOY_ENABLED (default absent/disabled), RADIO_DEPLOY_PROJECT, RADIO_WIF_PROVIDER and RADIO_DEPLOY_SERVICE_ACCOUNT. The staging workflow fixes RADIO_DEPLOY_PROJECT to radiobalu-abaa4. Production additionally requires RADIO_PRODUCTION_TRANSITION_AUTHORIZED=true after actual cutover authorization. Keep these unset until ready.
+Each environment defines RADIO_DEPLOY_ENABLED (default absent/disabled), RADIO_DEPLOY_PROJECT, RADIO_WIF_PROVIDER and RADIO_DEPLOY_SERVICE_ACCOUNT. The production workflow fixes RADIO_DEPLOY_PROJECT to radiobalu-abaa4. RADIO_PRODUCTION_TRANSITION_AUTHORIZED=true is required only when customDomainEnabled is enabled for later domain cutover. Keep these unset until ready.
 
 Use distinct preview/production deploy accounts. Bind Workload Identity Federation to the numeric repository/owner IDs as well as exact repository, reviewed branch, protected environment subject and this workflow identity; inspect the actual token claims and provider conditions. Restrict service-account impersonation to that federated principal. Do not rely on YAML conditions or shape validation as a substitute for provider-side restrictions. No long-lived JSON key or Firebase CI token is accepted.
 

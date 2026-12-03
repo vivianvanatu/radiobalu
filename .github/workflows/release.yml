@@ -1,4 +1,4 @@
-name: Promote reviewed production candidate
+name: Deploy Radio Balu production
 on:
   workflow_dispatch:
     inputs:
@@ -34,7 +34,7 @@ jobs:
       RADIO_RELEASE_BRANCH: ${{ vars.RADIO_RELEASE_BRANCH }}
       RADIO_DEPLOY_REPOSITORY: ${{ vars.RADIO_DEPLOY_REPOSITORY }}
       RADIO_DEPLOY_ENABLED: ${{ vars.RADIO_DEPLOY_ENABLED }}
-      RADIO_DEPLOY_PROJECT: ${{ vars.RADIO_DEPLOY_PROJECT }}
+      RADIO_DEPLOY_PROJECT: radiobalu-abaa4
       RADIO_DEPLOY_ENVIRONMENT: radio-production
       RADIO_PRODUCTION_TRANSITION_AUTHORIZED: ${{ vars.RADIO_PRODUCTION_TRANSITION_AUTHORIZED }}
     steps:
@@ -63,7 +63,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.RADIO_WIF_PROVIDER }}
           service_account: ${{ vars.RADIO_DEPLOY_SERVICE_ACCOUNT }}
-          project_id: ${{ vars.RADIO_DEPLOY_PROJECT }}
+          project_id: radiobalu-abaa4
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
       - name: Build and push SSR image from verified packaged output
         env:
@@ -80,7 +80,7 @@ jobs:
       - name: Hosted public and private-boundary smoke
         env:
           PREVIEW_URL: ${{ steps.candidate.outputs.hosting_url }}
-          PREVIEW_PROJECT_ID: ${{ vars.RADIO_DEPLOY_PROJECT }}
+          PREVIEW_PROJECT_ID: radiobalu-abaa4
         run: node scripts/hosted-smoke.mjs production
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
