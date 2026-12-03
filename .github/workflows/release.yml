@@ -56,13 +56,13 @@ jobs:
         run: node scripts/release.mjs production --check-context --workflow-outputs
       - name: Verify configured short-lived identity
         env:
-          WIF_PROVIDER: ${{ vars.RADIO_WIF_PROVIDER }}
-          DEPLOY_ACCOUNT: ${{ vars.RADIO_DEPLOY_SERVICE_ACCOUNT }}
+          WIF_PROVIDER: projects/565036617862/locations/global/workloadIdentityPools/radio-github-prod/providers/github
+          DEPLOY_ACCOUNT: radio-github-deploy@radiobalu-abaa4.iam.gserviceaccount.com
         run: node scripts/verify-oidc.mjs
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
-          workload_identity_provider: ${{ vars.RADIO_WIF_PROVIDER }}
-          service_account: ${{ vars.RADIO_DEPLOY_SERVICE_ACCOUNT }}
+          workload_identity_provider: projects/565036617862/locations/global/workloadIdentityPools/radio-github-prod/providers/github
+          service_account: radio-github-deploy@radiobalu-abaa4.iam.gserviceaccount.com
           project_id: radiobalu-abaa4
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
       - name: Build and push SSR image from verified packaged output

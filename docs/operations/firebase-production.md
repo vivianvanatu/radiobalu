@@ -24,16 +24,16 @@ Environment variables in Settings → Environments → radio-production:
 | Name | Value |
 |---|---|
 | RADIO_DEPLOY_ENABLED | true when ready to deploy |
-| RADIO_WIF_PROVIDER | Your real projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID resource path |
-| RADIO_DEPLOY_SERVICE_ACCOUNT | Your real deploy-account email ending @radiobalu-abaa4.iam.gserviceaccount.com |
 
-RADIO_DEPLOY_PROJECT is already fixed to radiobalu-abaa4 in the workflow; do not add another project variable. No reviewer evidence JSON is required. GitHub supplies the artifact-download token automatically; use short-lived OIDC, not a long-lived JSON key or Firebase token. If you already created radio-staging, configure these settings on radio-production instead. Local code cannot move your GitHub environment variables or update provider-side IAM conditions; ensure OIDC trusts the radio-production environment subject.
+The real Google OIDC provider and deploy service-account identifiers are now wired directly into release.yml and check-google-auth.yml; no RADIO_WIF_PROVIDER or RADIO_DEPLOY_SERVICE_ACCOUNT environment variables are needed. They are public resource names, not private keys. See [connection details](google-github-connection.md).
+
+RADIO_DEPLOY_PROJECT is already fixed to radiobalu-abaa4 in the workflow; do not add another project variable. No reviewer evidence JSON is required. GitHub supplies the artifact-download token automatically; use short-lived OIDC, not a long-lived JSON key or Firebase token. If you already created radio-staging, configure these settings on radio-production instead. The configured provider trusts the radio-production environment subject, master branch and production/check-auth workflow identities.
 
 ## Remaining project setup
 
 The Firebase SDK identifiers are preserved exactly. The public App Check Enterprise site key is still empty and intentionally blocks packaging. The profile also needs the inspected imageRepository, functionServiceAccount, ssrServiceAccount, active shareKeyId and retained public verification-key registry. Private signing/cursor/submission secrets belong only in the approved project secret store.
 
-The last read-only inspection did not establish access: the CLI account did not list this project, and the Firestore request returned SERVICE_DISABLED. Verify account access, billing, actual database/Storage location, backend APIs/resources, Auth/App Check, runtime/deploy identities, IAM and signing secrets before deploying. europe-west1 remains a proposed profile region until inspection. No missing key, identity or resource was fabricated.
+Google project access is now confirmed and the GitHub authentication identity is configured. Billing, actual database/Storage location, application APIs/resources, Auth/App Check, runtime identities, deployment permissions and signing secrets still need configuration/verification before app deployment. europe-west1 remains a proposed profile region until inspection. No missing key, identity or resource was fabricated.
 
 ## Build and deploy
 

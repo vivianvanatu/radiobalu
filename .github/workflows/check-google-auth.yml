@@ -1,0 +1,27 @@
+name: Check Google deployment connection
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authenticate:
+    if: github.repository == 'vivianvanatu/radiobalu' && github.ref == 'refs/heads/master'
+    environment: radio-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Exchange GitHub identity for a short-lived Google token
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/565036617862/locations/global/workloadIdentityPools/radio-github-prod/providers/github
+          service_account: radio-github-deploy@radiobalu-abaa4.iam.gserviceaccount.com
+          project_id: radiobalu-abaa4
+          token_format: access_token
+          access_token_lifetime: 300s
+      - run: echo "Google authentication succeeded. No application deployment was performed."
