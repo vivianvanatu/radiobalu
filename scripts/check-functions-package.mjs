@@ -9,6 +9,7 @@ try{
  writeFileSync(join(scratch,'smoke.mjs'),`import * as endpoints from './lib/apps/backend/src/index.js';import sharp from 'sharp';import {normalizeImage} from './lib/apps/backend/src/content/image.js';
  const required=['api','ingestAirplays','removeExpiredAirplays','removeExpiredSubmissions','refreshProgramming'];
  if(required.some(name=>typeof endpoints[name]!=='function'))throw Error('Missing function definitions');
+ if(required.some(name=>endpoints[name].__endpoint?.serviceAccountEmail?.toCEL?.()!=='{{ params.RADIO_RUNTIME_SERVICE_ACCOUNT }}'))throw Error('Function discovery must retain the runtime service account parameter before dotenv loading');
  const bytes=await sharp({create:{width:1,height:1,channels:3,background:'#d91d27'}}).png().toBuffer();await normalizeImage(bytes,'image/png');
  console.log('Standalone Functions imports and native image decoding passed.');`);
  await run(['smoke.mjs']);
