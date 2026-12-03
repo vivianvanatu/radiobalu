@@ -1,0 +1,2 @@
+import {it,expect} from 'vitest';import {trustedSource} from './submission-guard';
+it('ignores client-supplied prefixes and requires an explicit remote ingress policy',()=>{const req={get:()=> 'forged, 203.0.113.1',socket:{remoteAddress:'127.0.0.1'}} as any;expect(trustedSource(req,true)).toBe('127.0.0.1');expect(()=>trustedSource(req,false)).toThrow();expect(trustedSource(req,false,1)).toBe('203.0.113.1');expect(()=>trustedSource(req,false,2)).toThrow()});

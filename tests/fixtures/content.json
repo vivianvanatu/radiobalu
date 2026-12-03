@@ -1,0 +1,29 @@
+{
+  "shows/fixture-show": {
+    "slug": "fixture-show",
+    "title": "Synthetic test show",
+    "summary": "Emulator fixture, not real station programming.",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Synthetic local verification content."
+      }
+    ],
+    "presenterIds": [],
+    "status": "published"
+  },
+  "articles/fixture-story": {
+    "slug": "fixture-story",
+    "title": "Synthetic discovery fixture",
+    "excerpt": "Emulator-only editorial content.",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Used to verify publishing and public HTML; not a real station article."
+      }
+    ],
+    "featured": false,
+    "approvedMedia": [],
+    "status": "published"
+  }
+}

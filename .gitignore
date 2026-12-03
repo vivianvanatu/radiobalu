@@ -40,3 +40,27 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Project-local tools, generated output and credentials
+.tools/
+node_modules/
+build/
+*.log
+.env*
+!.env.example
+playwright-report/
+test-results/
+.firebase/
+*.key
+
+
+apps/backend/lib/
+
+
+.release/
+gha-creds-*.json
+deployment/preview.json
+deployment/production.json
+
+__pycache__/
+*.pyc

@@ -1,0 +1,11 @@
+node_modules
+.git
+.tools
+.angular
+coverage
+test-results
+*.log
+.env*
+
+.release
+gha-creds-*.json

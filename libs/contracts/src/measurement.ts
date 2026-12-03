@@ -1,0 +1,3 @@
+import {z} from 'zod';
+export const measurementEvent=z.object({type:z.enum(['visit_session_start','playback_start','playback_failure','listening_interval']),eventAt:z.string().datetime(),installationId:z.string().min(1),sessionId:z.string().min(1),platform:z.enum(['web','android','ios']),returningDevice:z.boolean().optional(),source:z.enum(['direct','search','social','email','partner','other','unknown']),campaignId:z.string().max(64).nullable(),entryRoute:z.string().max(64),activeMs:z.number().nonnegative().optional(),errorCode:z.enum(['PLAY_FAILED','NETWORK','UNKNOWN']).optional()}).strict();
+

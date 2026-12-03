@@ -1,0 +1,7 @@
+import {beforeAll,afterAll,it,expect} from 'vitest';
+import request from 'supertest';import {deleteApp,getApps} from 'firebase-admin/app';import {context} from '../../apps/backend/src/context';import {createApp} from '../../apps/backend/src/api/index';
+let ctx:ReturnType<typeof context>,token:string;
+beforeAll(async()=>{ctx=context();const response=await fetch('http://'+process.env.FIREBASE_AUTH_EMULATOR_HOST+'/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@example.test',password:'RadioBalu-test-only1!',returnSecureToken:true})});const json=await response.json() as {idToken?:string};if(!json.idToken)throw Error('Seeded emulator identity unavailable');token=json.idToken;});
+afterAll(async()=>{for(const app of getApps())if(app.name==='demo-radiobalu')await deleteApp(app)});
+it('checks real emulator tokens and live membership at the server boundary',async()=>{const app=createApp({config:ctx.config,admin:ctx.admin});expect((await request(app).get('/api/v1/admin/identity')).status).toBe(401);expect((await request(app).get('/api/v1/admin/identity').auth(token,{type:'bearer'})).status).toBe(200);await ctx.db.doc('administrators/fixture-admin').update({active:false});expect((await request(app).get('/api/v1/admin/identity').auth(token,{type:'bearer'})).status).toBe(403);await ctx.db.doc('administrators/fixture-admin').update({active:true});});
+

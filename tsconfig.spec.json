@@ -8,7 +8,7 @@
     ]
   },
   "include": [
-    "src/**/*.spec.ts",
-    "src/**/*.d.ts"
+    "apps/radio/src/**/*.spec.ts",
+    "apps/radio/src/**/*.d.ts"
   ]
 }

@@ -1,0 +1,262 @@
+{
+    "indexes":  [
+                    {
+                        "collectionGroup":  "airplays",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "stationId",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "playedAt",
+                                           "order":  "DESCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "DESCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "airplays",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "stationId",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "wordPrefixes",
+                                           "arrayConfig":  "CONTAINS"
+                                       },
+                                       {
+                                           "fieldPath":  "playedAt",
+                                           "order":  "DESCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "DESCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "shows",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "status",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "slug",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "ASCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "articles",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "status",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "slug",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "ASCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "presenters",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "status",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "slug",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "ASCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "articles",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "status",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "publishedAt",
+                                           "order":  "DESCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "DESCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "scheduleOccurrences",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "status",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "startsAt",
+                                           "order":  "ASCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "submissions",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "status",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "createdAt",
+                                           "order":  "DESCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "__name__",
+                                           "order":  "DESCENDING"
+                                       }
+                                   ]
+                    },
+                    {
+                        "collectionGroup":  "scheduleOccurrences",
+                        "queryScope":  "COLLECTION",
+                        "fields":  [
+                                       {
+                                           "fieldPath":  "seriesId",
+                                           "order":  "ASCENDING"
+                                       },
+                                       {
+                                           "fieldPath":  "startsAt",
+                                           "order":  "ASCENDING"
+                                       }
+                                   ]
+                    }
+                ],
+    "fieldOverrides":  [
+                           {
+                               "collectionGroup":  "airplays",
+                               "fieldPath":  "rawTitle",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "airplays",
+                               "fieldPath":  "artist",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "airplays",
+                               "fieldPath":  "title",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "airplays",
+                               "fieldPath":  "artwork",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "airplays",
+                               "fieldPath":  "shareReference",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "shows",
+                               "fieldPath":  "blocks",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "articles",
+                               "fieldPath":  "blocks",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "pages",
+                               "fieldPath":  "blocks",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "presenters",
+                               "fieldPath":  "biography",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "submissions",
+                               "fieldPath":  "songText",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "submissions",
+                               "fieldPath":  "message",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "submissions",
+                               "fieldPath":  "contactEmail",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "submissions",
+                               "fieldPath":  "displayName",
+                               "indexes":  [
+
+                                           ]
+                           },
+                           {
+                               "collectionGroup":  "submissions",
+                               "fieldPath":  "permissionToUse",
+                               "indexes":  [
+
+                                           ]
+                           }
+                       ]
+}

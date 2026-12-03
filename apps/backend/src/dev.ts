@@ -1,0 +1,10 @@
+process.env['RADIO_ENV']='local';process.env['GCLOUD_PROJECT']=process.env['GCLOUD_PROJECT']||'demo-radiobalu';
+process.env['FIRESTORE_EMULATOR_HOST']=process.env['FIRESTORE_EMULATOR_HOST']||'127.0.0.1:8080';
+process.env['FIREBASE_AUTH_EMULATOR_HOST']=process.env['FIREBASE_AUTH_EMULATOR_HOST']||'127.0.0.1:9099';
+process.env['FIREBASE_STORAGE_EMULATOR_HOST']=process.env['FIREBASE_STORAGE_EMULATOR_HOST']||'127.0.0.1:9199';
+const {createRuntime}=await import('./runtime.js');
+const runtime=createRuntime();
+runtime.app.listen(8787,'127.0.0.1',()=>console.log('Radio Balu demo API: http://127.0.0.1:8787'));
+const ingest=()=>void runtime.ingest().catch(()=>console.warn('Provider history refresh unavailable'));
+ingest();setInterval(ingest,60000);
+setInterval(()=>void Promise.all([runtime.cleanAirplays(),runtime.cleanSubmissions(),runtime.refreshSchedules()]).catch(()=>console.warn('Airplay cleanup unavailable')),3600000);
