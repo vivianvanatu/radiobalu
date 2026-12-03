@@ -29,11 +29,14 @@ export function validatePackagedEnvironment(input){
  return profile;
 }
 export function readEnvironment(path){return validateEnvironment(JSON.parse(readFileSync(path,'utf8')))}
+export function validateStorageTarget(profile,config){
+ if(!Array.isArray(config.storage)||config.storage.length!==1||config.storage[0]?.bucket!==profile.firebase.storageBucket||config.storage[0]?.rules!=='firebase/storage.rules'||config.storage[0]?.target)throw Error('Candidate Storage configuration must explicitly target '+profile.firebase.storageBucket+'. Build a fresh production candidate with the updated workflow.');
+}
 export function hostingConfiguration(profile){
  return {
  functions:[{source:'functions',codebase:'radiobalu',runtime:'nodejs22',ignore:['node_modules','*.log','.env*']}],
  firestore:{rules:'firebase/firestore.rules',indexes:'firebase/firestore.indexes.json'},
- storage:{rules:'firebase/storage.rules'},
+ storage:[{bucket:profile.firebase.storageBucket,rules:'firebase/storage.rules'}],
  hosting:{site:profile.siteId,public:'browser',ignore:['firebase.json','**/.*','**/node_modules/**'],
  headers:[{source:'**',headers:[{key:'Cache-Control',value:'no-store'},...((profile.mode!=='production'||profile.customDomainEnabled===false)?[{key:'X-Robots-Tag',value:'noindex,nofollow'}]:[])]},{source:'**/*-????????.@(js|css)',headers:[{key:'Cache-Control',value:'public,max-age=31536000,immutable'}]}],
  rewrites:[{source:'/api/**',function:{functionId:'api',region:profile.region,pinTag:true}},{source:'**',run:{serviceId:profile.ssrService,region:profile.region,pinTag:true}}]}

@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';import {resolve,join} from 'node:path';import {pathToFileURL} from 'node:url';import {spawnSync} from 'node:child_process';
-import {verifyCandidate} from './verify-candidate.mjs';import {validatePackagedEnvironment} from './deployment-config.mjs';
+import {verifyCandidate} from './verify-candidate.mjs';import {validatePackagedEnvironment,validateStorageTarget} from './deployment-config.mjs';
 export function assertDeploymentEnabled(env,environment){
  if(env.RADIO_DEPLOY_ENABLED!=='true')throw Error('Deployment is disabled. Set RADIO_DEPLOY_ENABLED=true under GitHub Settings > Environments > '+environment+' > Environment variables, then start a new workflow run.');
 }
@@ -28,7 +28,7 @@ function cli(){
  if(profile.mode!==mode)throw Error('Selected workflow cannot deploy this environment');
  const plan=releasePlan(profile,artifact,process.env.IMAGE_DIGEST||profile.imageRepository+'@sha256:'+'0'.repeat(64));
  // Revalidate the generated Hosting configuration against the reviewed environment.
- const config=JSON.parse(readFileSync(join(root,'firebase.json'),'utf8'));
+ const config=JSON.parse(readFileSync(join(root,'firebase.json'),'utf8'));validateStorageTarget(profile,config);
  if(config.hosting.site!==profile.siteId||config.hosting.rewrites[0]?.function?.functionId!=='api'||config.hosting.rewrites[0]?.function?.region!==profile.region||config.hosting.rewrites[1]?.run?.serviceId!==profile.ssrService||config.hosting.rewrites[1]?.run?.region!==profile.region)throw Error('Candidate routes do not match selected project services');
  if(args.includes('--check-context')||execute)validateExecution(profile,process.env);
  if(args.includes('--workflow-outputs')){
