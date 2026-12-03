@@ -29,7 +29,7 @@ The public SDK configuration alone does not configure Firestore, Functions, SSR,
 4. Add the inspected imageRepository, functionServiceAccount and ssrServiceAccount, plus active shareKeyId and retained Ed25519 sharePublicKeys, to the staging profile. Create the required private secrets only in the approved project secret store; do not paste them into Git or this profile.
 5. Configure the repository/branch variables and radio-staging protected environment with OIDC/deploy-account settings. The staging workflow fixes the target to radiobalu-abaa4. Leave production transition authorization unset.
 6. Commit the reviewed public configuration and run Web verification manually with profile deployment/radiobalu.staging.json. It must pass all checks and produce a clean, deployable candidate.
-7. Record actual project/IAM/cost/key/retention prerequisite evidence for that application SHA in a tracked file, then dispatch Deploy reviewed Firebase project URL with the successful CI run ID, full candidate SHA and evidence path.
+7. Dispatch Deploy reviewed Firebase project URL with the successful CI run ID and full candidate SHA. No reviewer evidence JSON or third input is required.
 8. Test the returned web.app URL: live audio/metadata fallback, history/search, published pages, requests, Google admin login/App Check and privacy. Rehearse expiry/cleanup and safe rollback. A successful smoke alone is not full release acceptance.
 
 To check the profile locally once completed:
@@ -39,6 +39,6 @@ node scripts/verify-environment.mjs deployment/radiobalu.staging.json staging --
 npm.cmd run package:release -- deployment/radiobalu.staging.json
 ```
 
-Use Node22.22.3 and a fresh candidate output directory. With the current missing site key, validation is expected to stop with an App Check configuration error. No placeholder key, runtime identity or fake approval has been inserted to bypass that requirement.
+Use Node22.22.3 and a fresh candidate output directory. With the current missing site key, validation is expected to stop with an App Check configuration error. No placeholder key or runtime identity has been inserted to bypass that requirement.
 
 Later, after testing and explicit domain-transition approval, enable the reviewed production profile/workflow and connect the actual domain using Firebase's generated DNS/TLS instructions. No domain migration is included in staging setup.

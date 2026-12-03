@@ -10,10 +10,6 @@ on:
         description: Full reviewed candidate commit SHA
         required: true
         type: string
-      evidence:
-        description: Tracked reviewer evidence JSON path
-        required: true
-        type: string
 permissions:
   contents: read
 concurrency:
@@ -35,7 +31,6 @@ jobs:
     env:
       CANDIDATE_RUN_ID: ${{ inputs.ci_run_id }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha }}
-      EVIDENCE_PATH: ${{ inputs.evidence }}
       RADIO_RELEASE_BRANCH: ${{ vars.RADIO_RELEASE_BRANCH }}
       RADIO_DEPLOY_REPOSITORY: ${{ vars.RADIO_DEPLOY_REPOSITORY }}
       RADIO_DEPLOY_ENABLED: ${{ vars.RADIO_DEPLOY_ENABLED }}
@@ -56,9 +51,9 @@ jobs:
         run: node scripts/trusted-candidate.mjs
       - name: Install deployment tools from lockfile
         run: npm ci --ignore-scripts
-      - name: Check environment and reviewed prerequisites before authentication
+      - name: Check deployment configuration before authentication
         id: candidate
-        run: node scripts/release.mjs staging --evidence "$EVIDENCE_PATH" --check-context --workflow-outputs
+        run: node scripts/release.mjs staging --check-context --workflow-outputs
       - name: Verify configured short-lived identity
         env:
           WIF_PROVIDER: ${{ vars.RADIO_WIF_PROVIDER }}
@@ -81,7 +76,7 @@ jobs:
           image_digest="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_TAG")"
           printf 'IMAGE_DIGEST=%s\n' "$image_digest" >> "$GITHUB_ENV"
       - name: Deploy exact tested application and pinned Hosting release
-        run: node scripts/release.mjs staging --evidence "$EVIDENCE_PATH" --execute
+        run: node scripts/release.mjs staging --execute
       - name: Hosted public and private-boundary smoke
         env:
           PREVIEW_URL: ${{ steps.candidate.outputs.hosting_url }}

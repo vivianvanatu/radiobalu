@@ -8,7 +8,7 @@ Pages publishing on master is now disabled; the existing gh-pages site remains s
 
 Web verification CI produces a candidate only after locked installs, build, unit, Angular, emulator, browser and isolated SSR/Functions packaging checks. The default profile is synthetic and cannot deploy. A deployment selects an exact successful CI run and full source SHA, rejects fork/PR/other-workflow runs, checks the GitHub archive digest, extracts bounded regular files, then checks the candidate file inventory. It never rebuilds TypeScript or frontend assets. Docker packages the tested SSR output. Functions use the tested independent lockfile. Deployments use immutable container digests.
 
-The deployment workflow source/evidence may be newer than the application candidate. Evidence must name the candidate SHA, not pretend that a tracked file can contain its own final commit hash. The current reviewed workflow branch must match the configured release branch; protected-environment reviewers verify both the workflow changes and selected candidate.
+The deployment workflow source may be newer than the application candidate. The selected CI run must match the exact candidate SHA and configured release branch. The owner chooses the tested build; no committed reviewer evidence JSON is required.
 
 ## Required project inspection before activation
 
@@ -28,7 +28,7 @@ Create RADIO_SHARE_PRIVATE_KEY, RADIO_CURSOR_KEY and RADIO_SUBMISSION_HMAC_KEY i
 
 ## GitHub and OIDC setup
 
-Repository variables: RADIO_DEPLOY_REPOSITORY must equal the exact owner/repository, and RADIO_RELEASE_BRANCH must name the reviewed branch. Do not assume master/main. Define protected environments radio-staging, radio-preview and radio-production with required reviewers, prevention of self-review where available, and allowed deployment branches. Environment protection is configured in GitHub settings, not created by this YAML.
+Repository variables: RADIO_DEPLOY_REPOSITORY must equal the exact owner/repository, and RADIO_RELEASE_BRANCH must name the reviewed branch. Do not assume master/main. Define protected environments radio-staging, radio-preview and radio-production with allowed deployment branches. Required reviewers are optional for this solo-owner repository; no separate reviewer is required by the pipeline. Environment protection is configured in GitHub settings, not created by this YAML.
 
 Each environment defines RADIO_DEPLOY_ENABLED (default absent/disabled), RADIO_DEPLOY_PROJECT, RADIO_WIF_PROVIDER and RADIO_DEPLOY_SERVICE_ACCOUNT. The staging workflow fixes RADIO_DEPLOY_PROJECT to radiobalu-abaa4. Production additionally requires RADIO_PRODUCTION_TRANSITION_AUTHORIZED=true after actual cutover authorization. Keep these unset until ready.
 
@@ -38,11 +38,11 @@ Review least privilege for deployment of Hosting, gen2 Functions, Scheduler, rul
 
 Primary references: [GitHub OIDC authentication](https://github.com/google-github-actions/auth/blob/main/README.md), [Hosting pinned Cloud Run revisions](https://firebase.google.com/docs/hosting/cloud-run), [Cloud Run deployment options](https://cloud.google.com/sdk/gcloud/reference/run/deploy).
 
-## Evidence and dispatch
+## Dispatch
 
-Create a reviewer-owned JSON evidence record with sourceCommit, mode, reviewer, inspectionRecord and true values for projectInspection, costApproval, iamReview, retentionCompatibility and signingKeyReadiness, only after the actual work. Production additionally requires T070, T087, T088, T089, T090 and T091 all true for that exact application candidate. Link inspectionRecord to substantive dated measurements/records. These assertions are reviewer attestations, not machine proof of human trials.
+Owner update (2026-12-03): the evidence JSON input and validator have been removed from all deployment workflows. Dispatch with only ci_run_id and candidate_sha. Project access, App Check, runtime/deploy identities and secrets still need actual configuration; pipeline checks validate the tested artifact, project, branch, environment and immutable image digest before deployment. Production still requires the separate transition authorization flag.
 
-Keep evidence on the reviewed workflow branch and obtain protected-environment approval. Dispatch the preview workflow with ci_run_id, candidate_sha and evidence path. It checks prerequisites before OIDC authentication, pushes the SSR container, deploys rules/indexes then Functions, deploys SSR, inspects the actual Cloud Run hostname and configures it, then publishes Hosting last. API and SSR rewrites use pinTag. A post-deploy anonymous/private-boundary smoke runs; this is not full T070 acceptance.
+The pipeline checks configuration before OIDC authentication, pushes the SSR container, deploys rules/indexes then Functions, deploys SSR, inspects the actual Cloud Run hostname and configures it, then publishes Hosting last. API and SSR rewrites use pinTag. A post-deploy anonymous/private-boundary smoke runs; this is not full T070 acceptance.
 
 A failure stops the sequence; earlier rule/job/service changes may already be live. There is no automatic rollback that could conceal or reverse incompatible data/retention changes. Record the CI/artifact digest, container digest, Hosting release version, API/SSR pinned revisions, rules/index state, active/historical verification key IDs and operator result. The workflow records provenance and completed deployment metadata, including failed-attempt provenance when available.
 

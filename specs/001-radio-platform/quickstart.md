@@ -52,7 +52,7 @@ Local release packaging is runnable with `npm.cmd run package:release -- tests/f
 
 Project-URL testing now targets **https://radiobalu-abaa4.web.app** through the manual staging workflow. See [staging setup](../../docs/operations/firebase-staging.md); automatic Pages publishing has been disabled while the existing published site and domain remain in place. The staging profile intentionally blocks deployment until App Check and backend prerequisites are configured.
 
-Manual staging/preview/production workflows remain disabled until a separately inspected project, protected environments, OIDC identity, reviewed exact-commit evidence and explicit enablement exist. See [Firebase operations](../../docs/operations/firebase-release.md) for the actual prerequisites and [local workflow evidence](../../docs/validation/deployment-workflows.md) for performed versus pending checks.
+Manual staging/preview/production workflows remain disabled until a separately inspected project, protected environments, OIDC identity and explicit enablement exist. See [Firebase operations](../../docs/operations/firebase-release.md) for the actual prerequisites and [local workflow evidence](../../docs/validation/deployment-workflows.md) for performed versus pending checks.
 
 Run required checks; authorized non-production deploy points only at isolated data. Verify assets/deep routes/pinned revisions. Restore prior release and test compatible data/rules. Follow deployment contract for actual domain approval, never execute DNS from this guide automatically.
 

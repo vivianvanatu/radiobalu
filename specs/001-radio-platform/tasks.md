@@ -187,6 +187,10 @@ Run applicable T087–T091 before each selected product release, not after publi
 - [ ] T091 Before T071, run implemented quickstart scenarios for the selected candidate and reconcile applicable FR/SC against pre-release evidence in docs/validation/release-evidence.md, requiring completed T070 and applicable T087–T090 results; explicitly separate future cutover/mobile/Phase3/post-launch observations so this gate has no dependency cycle; update specs/001-radio-platform/quickstart.md only to match actual runnable commands and leave unperformed remote/device checks open.
 - [ ] T092 After authorized production analytics activation, establish the 30-day conversion/active-listening/return/acquisition baseline in docs/validation/audience-baseline.md with consent limitations and separate provider-wide statistics; do not claim growth from implementation alone.
 
+## Owner update: deployment inputs (2026-12-03)
+
+The solo owner removed the committed reviewer evidence JSON requirement. Deployment workflows now accept only the tested CI run ID and candidate SHA; no evidence path, reviewer attestation or JSON acceptance booleans are checked by the release script. Existing artifact integrity, explicit project/branch/environment configuration and production-transition authorization checks remain. Operational/test documentation remains useful but is not a pipeline input.
+
 ## Owner update: project-URL testing (2026-12-03)
 
 Use radiobalu-abaa4 in explicit staging mode on its web.app URL before custom-domain cutover. Freeze automatic Pages publishing now while preserving the deployed legacy site and DNS. The staging workflow is manual, pins this exact project and retains cloud prerequisite checks. Local/emulator mode stays demo-only; separate preview mode stays isolated from radiobalu-abaa4. T069/T070/T071 remain open until actual inspection, hosted acceptance and later domain transition. This supersedes earlier instructions to retain automatic Pages publishing during preparation, not the requirement to preserve the existing public site.

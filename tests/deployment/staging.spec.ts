@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {validateEnvironment,hostingConfiguration} from '../../scripts/deployment-config.mjs';
 import {readConfig} from '../../apps/backend/src/config';
 import {serverApiBase} from '../../libs/contracts/src/hosting';
-import {validateExecution,validateEvidence} from '../../scripts/release.mjs';
+import {validateExecution} from '../../scripts/release.mjs';
 const firebase={apiKey:'AIzaSyDyBxdOKKOGDVfr7cSfHpTRABJmk0zxWwU',authDomain:'radiobalu-abaa4.firebaseapp.com',projectId:'radiobalu-abaa4',storageBucket:'radiobalu-abaa4.firebasestorage.app',messagingSenderId:'565036617862',appId:'1:565036617862:web:acd4dbd968adf2785c0107',measurementId:'G-VDDJMXZQTK'};
 const source={mode:'staging',projectId:firebase.projectId,siteId:firebase.projectId,region:'europe-west1',ssrService:'radiobalu-ssr',testOnly:true,appCheckSiteKey:'synthetic-key-for-test-only',firebase};
 it('staging targets exactly the owner-selected project and no custom-domain origins',()=>{
@@ -29,9 +29,6 @@ it('staging uses its own protected environment without claiming domain-cutover a
  expect(()=>validateExecution(profile,env)).not.toThrow();
  expect(()=>validateExecution(profile,{...env,RADIO_DEPLOY_PROJECT:'another-radio-project'})).toThrow();
  expect(()=>validateExecution(profile,{...env,RADIO_DEPLOY_ENVIRONMENT:'radio-production'})).toThrow();
- const record={sourceCommit:'a'.repeat(40),mode:'staging',reviewer:'Owner',inspectionRecord:'reviewed-project-record',projectInspection:true,costApproval:true,iamReview:true,retentionCompatibility:true,signingKeyReadiness:true};
- expect(()=>validateEvidence(record,record.sourceCommit,'staging')).not.toThrow();
- expect(()=>validateEvidence({...record,mode:'production'},record.sourceCommit,'production')).toThrow();
 });
 it('tracked staging profile preserves supplied identifiers and blocks unconfigured App Check',()=>{
  const configured=JSON.parse(readFileSync('deployment/radiobalu.staging.json','utf8'));

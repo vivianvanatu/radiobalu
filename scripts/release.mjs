@@ -16,18 +16,6 @@ export function releasePlan(profile,artifact,image){
  settings[5]=settings[5].replaceAll(';',',');
  return [firebase('firestore,storage'),firebase('functions'),{tool:'gcloud',args:['run','deploy',profile.ssrService,'--project='+project,'--region='+profile.region,'--image='+image,'--service-account='+profile.ssrServiceAccount,'--allow-unauthenticated','--port=8080','--min-instances=0','--max-instances=3','--memory=512Mi','--cpu=1','--timeout=30','--set-env-vars=^|^'+settings.join('|'),'--quiet']},{tool:'configure-ssr-host',args:[profile.ssrService,project,profile.region,settings[5].slice('SSR_ALLOWED_HOSTS='.length)]},firebase('hosting')];
 }
-export function validateEvidence(value,sha,mode){
- if(!value||typeof value!=='object')throw Error('A reviewed evidence record is required');
- if(value.sourceCommit!==sha||value.mode!==mode||typeof value.reviewer!=='string'||!value.reviewer.trim()||typeof value.inspectionRecord!=='string'||!value.inspectionRecord.trim()||!['projectInspection','costApproval','iamReview','retentionCompatibility','signingKeyReadiness'].every(key=>value[key]===true))throw Error('Deployment prerequisite evidence is incomplete or belongs to another commit');
- if(mode==='production'&&!['T070','T087','T088','T089','T090','T091'].every(key=>value[key]===true))throw Error('Production release acceptance evidence is incomplete');
- return value;
-}
-function evidence(path,sha,mode){
- if(!path)throw Error('Supply reviewed release evidence for the exact commit');
- const tracked=spawnSync('git',['ls-files','--error-unmatch','--',path],{encoding:'utf8',windowsHide:true});
- if(tracked.status!==0)throw Error('Evidence must be a tracked, reviewed repository file');
- return validateEvidence(JSON.parse(readFileSync(path,'utf8')),sha,mode);
-}
 function cli(){
  const args=process.argv.slice(2),root=resolve('.release/candidate'),execute=args.includes('--execute');
  const mode=args.find(value=>['preview','staging','production'].includes(value));if(!mode)throw Error('Specify preview, staging or production');
@@ -35,7 +23,6 @@ function cli(){
  const profile=validatePackagedEnvironment(JSON.parse(readFileSync(join(root,'environment.json'),'utf8')));
  if(profile.mode!==mode)throw Error('Selected workflow cannot deploy this environment');
  const plan=releasePlan(profile,artifact,process.env.IMAGE_DIGEST||profile.imageRepository+'@sha256:'+'0'.repeat(64));
- const record=args.indexOf('--evidence');evidence(record<0?undefined:args[record+1],artifact.sourceCommit,mode);
  // Revalidate the generated Hosting configuration against the reviewed environment.
  const config=JSON.parse(readFileSync(join(root,'firebase.json'),'utf8'));
  if(config.hosting.site!==profile.siteId||config.hosting.rewrites[0]?.function?.functionId!=='api'||config.hosting.rewrites[0]?.function?.region!==profile.region||config.hosting.rewrites[1]?.run?.serviceId!==profile.ssrService||config.hosting.rewrites[1]?.run?.region!==profile.region)throw Error('Candidate routes do not match selected project services');

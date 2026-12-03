@@ -3,7 +3,7 @@ import {it,expect} from 'vitest';
 import {generateKeyPairSync} from 'node:crypto';
 import {validateEnvironment,validatePackagedEnvironment} from '../../scripts/deployment-config.mjs';
 import {validateRun,validateArtifact} from '../../scripts/trusted-candidate.mjs';
-import {releasePlan,validateExecution,validateEvidence} from '../../scripts/release.mjs';
+import {releasePlan,validateExecution} from '../../scripts/release.mjs';
 import {readFileSync} from 'node:fs';
 const sha='a'.repeat(40),repo='vivianvanatu/radiobalu';
 const expected={repository:repo,branch:'transition-to-apps',sha,runId:'123'};
@@ -47,16 +47,6 @@ it('production requires separate explicit transition authorization',()=>{
  const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:repo,RADIO_DEPLOY_REPOSITORY:repo,GITHUB_REF:'refs/heads/transition-to-apps',RADIO_RELEASE_BRANCH:'transition-to-apps',GITHUB_EVENT_NAME:'workflow_dispatch',RADIO_DEPLOY_ENABLED:'true',RADIO_DEPLOY_ENVIRONMENT:'radio-production',RADIO_DEPLOY_PROJECT:p.projectId};
  expect(()=>validateExecution(p,env)).toThrow('authorized');
  expect(()=>validateExecution(p,{...env,RADIO_PRODUCTION_TRANSITION_AUTHORIZED:'true'})).not.toThrow();
-});
-
-it('requires commit-bound reviewed evidence and all production acceptance gates',()=>{
- const value={sourceCommit:sha,mode:'preview',reviewer:'Station owner',inspectionRecord:'docs/validation/inspection-record.md',projectInspection:true,costApproval:true,iamReview:true,retentionCompatibility:true,signingKeyReadiness:true};
- expect(validateEvidence(value,sha,'preview')).toBe(value);
- for(const change of [{sourceCommit:'b'.repeat(40)},{reviewer:''},{costApproval:false},{signingKeyReadiness:'true'}])expect(()=>validateEvidence({...value,...change},sha,'preview')).toThrow();
- expect(()=>validateEvidence({...value,mode:'production'},sha,'production')).toThrow();
- const complete={...value,mode:'production',T070:true,T087:true,T088:true,T089:true,T090:true,T091:true};
- expect(validateEvidence(complete,sha,'production')).toBe(complete);
- for(const gate of ['T070','T087','T088','T089','T090','T091'])expect(()=>validateEvidence({...complete,[gate]:false},sha,'production')).toThrow();
 });
 
 it('checks project-scoped short-lived identity settings before authentication',()=>{

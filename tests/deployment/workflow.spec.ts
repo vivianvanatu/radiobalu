@@ -15,7 +15,7 @@ it('freezes Pages publishing while the owner tests the Firebase project URL',()=
 
 for(const [file,mode]of [['preview','preview'],['staging','staging'],['release','production']])it(file+' workflow is manual, protected and verifies context before OIDC',()=>{
  const workflow=parse(readFileSync('.github/workflows/'+file+'.yml','utf8')),job=workflow.jobs.deploy;
- expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);expect(job.environment).toBe('radio-'+mode);
+ expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);expect(Object.keys(workflow.on.workflow_dispatch.inputs)).toEqual(['ci_run_id','candidate_sha']);expect(JSON.stringify(job)).not.toContain('EVIDENCE_PATH');expect(JSON.stringify(job)).not.toContain('--evidence');expect(job.environment).toBe('radio-'+mode);
  expect(workflow.permissions).toEqual({contents:'read'});expect(job.permissions).toEqual({contents:'read',actions:'read','id-token':'write'});
  expect(job.if).toContain('vars.RADIO_DEPLOY_REPOSITORY == github.repository');expect(job.if).toContain('github.ref');
  for(const step of job.steps.filter((step:any)=>step.uses))expect(step.uses).toMatch(/@[a-f0-9]{40}$/);
