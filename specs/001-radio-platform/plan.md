@@ -22,7 +22,7 @@ SSR checks current publication state on every request. Publication-sensitive HTM
 **Performance Goals**: spec SC-001–013: 19/20 healthy-stream starts within5s;20 route changes without restart; metadata visible within10s of server receipt;30-minute locked-device playback.
 **Constraints**: anonymous listening, WCAG2.2 AA, approved artwork only, privacy-respecting analytics, no production cutover or store publication from planning.
 **Scale/Scope**: one station; seven page families plus privacy/admin/details; rolling90-day archive, approximately45,000 music events at500/day plus jingles. This is an estimate, not a hard history cap.
-**Environments**: production radiobalu-abaa4; demo-radiobalu emulators for local/CI. Hosted previews require an authorized dedicated non-production project; Hosting channels alone do not isolate data.
+**Environments**: production radiobalu-abaa4; demo-radiobalu emulators for local/CI. Owner update (2026-12-03): project-URL staging uses radiobalu-abaa4 before custom-domain activation, with noindex/disabled analytics and no custom-domain CORS. Separate preview mode still requires a dedicated non-production project. Hosting channels alone do not isolate data.
 **Region/budget**: propose europe-west1 co-located with an EU Firestore database; inspect existing location first. No billing/access inspected. Owner-approved cost estimate and alerts precede paid remote activation.
 
 ## Constitution Check

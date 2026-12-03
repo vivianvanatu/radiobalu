@@ -11,7 +11,7 @@ for(const entry of ['angular.json','tsconfig.json','tsconfig.app.json','package.
 const angularPath=join(workspace,'angular.json'),angular=JSON.parse(readFileSync(angularPath,'utf8'));
 angular.projects.radiobalu.architect.build.options.styles=angular.projects.radiobalu.architect.build.options.styles.map(value=>typeof value==='string'&&value.startsWith('node_modules/')?join(root,value):value);
 writeFileSync(angularPath,JSON.stringify(angular));
-const frontend={production:true,apiBase:'/api/v1',analyticsEnabled:false,appCheckSiteKey:profile.appCheckSiteKey,firebase:profile.firebase};
+const frontend={production:true,publicOrigin:profile.mode==='production'?'https://radiobalu.com':profile.apiBaseUrl,apiBase:'/api/v1',analyticsEnabled:false,appCheckSiteKey:profile.appCheckSiteKey,firebase:profile.firebase};
 writeFileSync(join(workspace,'apps/radio/src/environments/environment.production.ts'),'export const environment='+JSON.stringify(frontend)+';\n');
 const build=spawnSync(process.execPath,[join(root,'node_modules/@angular/cli/bin/ng.js'),'build'],{cwd:workspace,stdio:'inherit'});
 if(build.status!==0)process.exit(build.status??1);

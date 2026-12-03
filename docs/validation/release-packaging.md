@@ -21,6 +21,6 @@ npm.cmd run test:package
 npm.cmd run test:functions-package
 ```
 
-Packaging refuses an existing candidate directory to avoid mixing outputs. Preserve or move the previous candidate before rebuilding. This preparation does not establish trusted CI artifact provenance or implement promotion: T067/T068 remain open, as do remote rollback and cutover checks.
+Packaging refuses an existing candidate directory to avoid mixing outputs. Preserve or move the previous candidate before rebuilding. Manual, disabled-by-default preview and production promotion workflows now verify trusted CI origin and archive digest before candidate inventory checks. T067/T068 preparation is complete; hosted CI, remote rollback and cutover checks remain unperformed. See [Firebase operations](../operations/firebase-release.md).
 
 Final local checks: production browser/server/backend build passed; 10 tooling tests, 74 unit tests, seven Angular regressions, 13 emulator checks and 25 browser journeys passed. Two hosted-preview checks were explicitly skipped. Standalone Functions installed 258 production packages from its own lockfile outside the repository, imported all five endpoint exports and decoded a real PNG with sharp. Shared libraries now explicitly compile as ES modules; this fixes the isolated package failure caused by the previous implicit CommonJS boundary. No hosted CI or remote release result is claimed.

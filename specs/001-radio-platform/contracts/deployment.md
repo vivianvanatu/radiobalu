@@ -3,6 +3,7 @@
 ## Environments
 
 Local/CI demo-radiobalu emulators, synthetic fixture content, no real delivery/analytics. Explicit live stream read-only trial is separate. Automated tests fail closed on production project IDs.
+Owner update (2026-12-03): use radiobalu-abaa4 in explicit staging mode on https://radiobalu-abaa4.web.app before connecting the custom domain. Staging is noindex, analytics-disabled and excludes custom-domain API origins. It shares the eventual production project's resources by explicit owner choice; future independent previews remain separate.
 Hosted preview requires authorized dedicated non-production project/dataset/Auth/backend. Hosting channels alone isolate hosting releases, not databases. Preview noindex and non-production analytics disabled.
 Production radiobalu-abaa4, supplied app identifiers. Inspect region/services/billing first; proposed europe-west1 only if compatible with existing database. No automatic resource creation/relocation.
 
@@ -11,7 +12,7 @@ Production radiobalu-abaa4, supplied app identifiers. Inspect region/services/bi
 Hosting: hashed assets, then /api/** gen2 Function rewrite, then Angular SSR Cloud Run public HTML/admin shell. Use pinTag revision binding and actual404 for missing content. Private/dynamic HTML/JSON and uploaded editorial media no-store; only packaged application assets use immutable caching. Public media GET/HEAD must check live approval/version and deny revoked images without a permanent Storage URL. Validate Ionic SSR/hydration early.
 Pin backend revisions and keep rollback tags; monitor tag limits. Hosting rollback does not roll back data/rules/index migrations.
 GitHub OIDC Workload Identity Federation restricted by repo/branch/protected environment; distinct deploy/runtime identities; no long-lived key JSON. Pin action revisions in implementation. Fork PRs test without deploy credentials.
-Required CI: install locked dependencies, builds, unit/contracts, emulator security, Playwright and preview smoke. Intended post-cutover master release uses protected production environment and recorded authorization. Keep current Pages workflow/site during preparation; replace only at approved transition.
+Required CI: install locked dependencies, builds, unit/contracts, emulator security, Playwright and preview smoke. Intended post-cutover master release uses protected production environment and recorded authorization. As authorized on 2026-12-03, freeze Pages publishing during Firebase project-URL testing while keeping the already published site and DNS in place. Custom-domain/production activation remains a separate later transition.
 
 ## Cutover and rollback
 

@@ -61,3 +61,6 @@ apps/backend/lib/
 gha-creds-*.json
 deployment/preview.json
 deployment/production.json
+
+__pycache__/
+*.pyc
