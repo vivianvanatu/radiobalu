@@ -95,3 +95,22 @@ test('foreground polling suspends in a hidden page without pausing audio',async(
  });
  await expect.poll(()=>requests).toBe(1);
 });
+
+test('sticky initial media errors reload automatically and recover without a page refresh',async({page})=>{
+ await page.addInitScript(()=>{
+  let failed=false,attempts=0,reloads=0;
+  Object.defineProperty(HTMLMediaElement.prototype,'error',{configurable:true,get(){return failed?{code:4}:null}});
+  HTMLMediaElement.prototype.load=function(){reloads++;if(!this.paused)this.dispatchEvent(new Event('pause'));failed=false};
+  HTMLMediaElement.prototype.play=function(){if(++attempts===1){failed=true;this.dispatchEvent(new Event('error'));return Promise.reject(new DOMException('Temporary HTTP failure','NotSupportedError'))}this.dispatchEvent(new Event('playing'));return Promise.resolve()};
+  Object.defineProperty(window,'__mediaReloads',{get:()=>reloads});
+ });
+ await page.goto('/');await page.clock.install();
+ const player=page.getByRole('region',{name:'Radio player'});
+ await player.getByRole('button',{name:'Play live radio'}).click();
+ await expect(player.getByText('Unable to play — try again')).toBeVisible();
+ await page.clock.runFor(5000);
+ await expect(player.getByText('Playing live',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>(window as any).__mediaReloads)).toBe(1);
+ await player.getByRole('button',{name:'Pause live radio'}).click();await page.clock.runFor(6000);
+ await expect(player.getByText('Paused',{exact:true})).toBeVisible();
+});
