@@ -3,7 +3,11 @@ export function verifyCandidate(directory,{remote=false,commit}={}){
  const root=resolve(directory),artifact=JSON.parse(readFileSync(resolve(root,'artifact.json'),'utf8'));
  if(artifact.schemaVersion!==1||!/^[a-f0-9]{40}$/.test(artifact.sourceCommit)||!artifact.files||typeof artifact.files!=='object')throw Error('Invalid candidate manifest');
  if(commit&&artifact.sourceCommit!==commit)throw Error('Candidate commit does not match');
- if(remote&&(artifact.dirty||!artifact.deployable||artifact.retentionContract!==1||artifact.routingContract!==1))throw Error('Only clean, deployable candidates may be promoted');
+ if(remote){
+  if(artifact.dirty!==false)throw Error('Candidate contains uncommitted changes. Commit the configuration and select a fresh clean CI build.');
+  if(artifact.deployable!==true)throw Error('This is a non-deployable synthetic verification artifact. Use a master production build or run Web verification with deployment/radiobalu.production.json, then select that new run ID and SHA.');
+  if(artifact.retentionContract!==1||artifact.routingContract!==1)throw Error('Candidate retention/routing contract is outdated. Build a fresh production candidate with the current workflow.');
+ }
  const found=new Set();
  function visit(dir){for(const name of readdirSync(dir)){const path=resolve(dir,name),stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('Candidate symbolic links are forbidden');if(stat.isDirectory())visit(path);else{
  const key=relative(root,path).split(sep).join('/');if(key==='artifact.json')continue;

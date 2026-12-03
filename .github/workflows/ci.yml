@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: Reviewed public deployment profile (synthetic by default)
-        default: tests/fixtures/deployment.preview.json
+        description: Deployment profile (production on master; PRs use synthetic fixtures)
+        default: deployment/radiobalu.production.json
         required: true
         type: string
 permissions:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DEPLOYMENT_PROFILE: ${{ inputs.profile || 'tests/fixtures/deployment.preview.json' }}
+      REQUESTED_DEPLOYMENT_PROFILE: ${{ inputs.profile }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -32,6 +32,8 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             apps/backend/package-lock.json
+      - name: Select candidate profile
+        run: node scripts/select-ci-profile.mjs
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin

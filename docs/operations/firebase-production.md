@@ -38,8 +38,8 @@ Blaze billing is active. The owner approved europe-west1, and Firestore, Firebas
 ## Build and deploy
 
 1. Commit the completed public deployment/radiobalu.production.json and current workflow/script changes.
-2. Run Web verification with profile deployment/radiobalu.production.json.
-3. After successful verification, open Deploy Radio Balu production and enter that CI run ID and its full candidate commit SHA.
+2. Push to master: Web verification automatically builds deployment/radiobalu.production.json. A manual master run also defaults to that production profile; pull requests/forks/other branches keep synthetic fixtures. An explicit manual profile override is available on master.
+3. Ensure RADIO_DEPLOY_ENABLED=true is set under GitHub Settings → Environments → radio-production → Environment variables. After successful verification, open Deploy Radio Balu production and enter that new CI run ID and its full candidate commit SHA. Older synthetic runs cannot be promoted or converted by rerunning deployment.
 4. Deployment uses radio-production and the selected project, then publishes Hosting last with pinned API/SSR revisions.
 5. Test the production Firebase URL, including audio, history, public pages, requests, Google admin login/App Check, privacy, expiry/cleanup and safe rollback.
 

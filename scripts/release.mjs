@@ -1,8 +1,11 @@
 import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';import {resolve,join} from 'node:path';import {pathToFileURL} from 'node:url';import {spawnSync} from 'node:child_process';
 import {verifyCandidate} from './verify-candidate.mjs';import {validatePackagedEnvironment} from './deployment-config.mjs';
+export function assertDeploymentEnabled(env,environment){
+ if(env.RADIO_DEPLOY_ENABLED!=='true')throw Error('Deployment is disabled. Set RADIO_DEPLOY_ENABLED=true under GitHub Settings > Environments > '+environment+' > Environment variables, then start a new workflow run.');
+}
 export function validateExecution(profile,env){
- const environment='radio-'+profile.mode;
- if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||!env.RADIO_DEPLOY_REPOSITORY||env.GITHUB_REPOSITORY!==env.RADIO_DEPLOY_REPOSITORY||!env.RADIO_RELEASE_BRANCH||env.GITHUB_REF!=='refs/heads/'+env.RADIO_RELEASE_BRANCH||env.RADIO_DEPLOY_ENABLED!=='true'||env.RADIO_DEPLOY_ENVIRONMENT!==environment||env.RADIO_DEPLOY_PROJECT!==profile.projectId)throw Error('Deployment requires enabled same-repository manual workflow on the reviewed branch and protected environment');
+ const environment='radio-'+profile.mode;assertDeploymentEnabled(env,environment);
+ if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||!env.RADIO_DEPLOY_REPOSITORY||env.GITHUB_REPOSITORY!==env.RADIO_DEPLOY_REPOSITORY||!env.RADIO_RELEASE_BRANCH||env.GITHUB_REF!=='refs/heads/'+env.RADIO_RELEASE_BRANCH||env.RADIO_DEPLOY_ENVIRONMENT!==environment||env.RADIO_DEPLOY_PROJECT!==profile.projectId)throw Error('Deployment requires enabled same-repository manual workflow on the reviewed branch and protected environment');
  if(profile.mode==='production'&&profile.customDomainEnabled!==false&&env.RADIO_PRODUCTION_TRANSITION_AUTHORIZED!=='true')throw Error('Production transition has not been authorized');
 }
 export function releasePlan(profile,artifact,image){
@@ -19,6 +22,7 @@ export function releasePlan(profile,artifact,image){
 function cli(){
  const args=process.argv.slice(2),root=resolve('.release/candidate'),execute=args.includes('--execute');
  const mode=args.find(value=>['preview','staging','production'].includes(value));if(!mode)throw Error('Specify preview, staging or production');
+ if(args.includes('--check-enabled')){assertDeploymentEnabled(process.env,'radio-'+mode);console.log('Deployment enablement verified for radio-'+mode);return}
  const artifact=verifyCandidate(root,{remote:true,commit:process.env.CANDIDATE_SHA});
  const profile=validatePackagedEnvironment(JSON.parse(readFileSync(join(root,'environment.json'),'utf8')));
  if(profile.mode!==mode)throw Error('Selected workflow cannot deploy this environment');
