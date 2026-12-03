@@ -30,3 +30,11 @@ Applied grants in scripts/configure-production-runtime-iam.ps1:
 The script previews by default; the owner explicitly approved -Apply for this exact plan. The first approved attempt stopped at project verification because of a shared CLI quota limit, before changes. Setting --billing-project=radiobalu-abaa4 resolved that quota context; the same approved10 grants were then applied. The separate verification checked each binding without reading secret payloads. These grants are persistent and let the backend access app data/media and its three signing/HMAC secrets. No Owner/Editor role was granted and no existing policy was removed.
 
 The production profile and the scoped runtime/metadata IAM setup are complete. No application deployment was performed. Use a fresh, clean production-profile CI build before deployment; hosted acceptance checks remain. Google sign-in/provider settings, administrator membership and alert delivery were not validated by this profile/provisioning work.
+
+## Firebase CLI Extensions prerequisite — 2026-12-03
+
+The owner-provided deployment log confirms Storage/Firestore rules and indexes deployed successfully; Functions preparation then stopped because firebaseextensions.googleapis.com was disabled. The pinned CLI invokes dynamic-extension preparation even when no extension instances are requested, and requires firebaseextensions.instances.list before returning for an empty extension set.
+
+Enabled and verified firebaseextensions.googleapis.com using the project-operator account. Inspected the deploy account role definitions: none included firebaseextensions.instances.list. Added and read back roles/firebaseextensions.viewer for radio-github-deploy@radiobalu-abaa4.iam.gserviceaccount.com. This is read-only extension metadata access; no service-usage admin, extension installation or Owner/Editor permission was granted. No extension was installed and no application deployment was triggered by this fix.
+
+The existing tested artifact can be retried: no application/configuration source changed. The firebase-functions upgrade warning was separate from this failure; dependencies were not changed merely to suppress it.
