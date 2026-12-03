@@ -10,9 +10,10 @@ export class PlayerController{
  if(event==='playing'){this.clearRetry();this.state$.next('playing');if(!this.reported){this.reported=true;this.emit('playback_start')}}
  else if(event==='waiting')this.state$.next('buffering');
  else if(event==='pause'){this.intent=false;this.generation++;this.clearRetry();this.state$.next('paused')}
- else{this.state$.next('error');this.emit('playback_failure');this.clearRetry();this.retry=setTimeout(()=>{if(this.intent)void this.attempt()},5000)}
+ else{this.state$.next('error');this.emit('playback_failure');this.scheduleRetry()}
  }
- private async attempt(){const generation=this.generation;this.state$.next('loading');try{await this.adapter.play();if(generation!==this.generation&&!this.intent)this.adapter.pause()}catch{if(generation===this.generation&&this.intent){this.clearRetry();this.intent=false;this.state$.next('error');this.emit('playback_failure')}}}
+ private scheduleRetry(){this.clearRetry();this.retry=setTimeout(()=>{if(this.intent)void this.attempt()},5000)}
+ private async attempt(){const generation=this.generation;this.state$.next('loading');try{await this.adapter.play();if(generation!==this.generation&&!this.intent)this.adapter.pause()}catch(error){if(generation===this.generation&&this.intent){this.clearRetry();const recoverable=error instanceof Error&&['NotSupportedError','NetworkError'].includes(error.name);if(!recoverable)this.intent=false;this.state$.next('error');this.emit('playback_failure');if(recoverable)this.scheduleRetry()}}}
  async play(){this.clearRetry();this.intent=true;this.reported=false;this.generation++;await this.attempt()}
  pause(){this.intent=false;this.generation++;this.clearRetry();this.adapter.pause();this.state$.next('paused')}
  stop(){this.intent=false;this.generation++;this.clearRetry();this.adapter.stop();this.state$.next('idle')}

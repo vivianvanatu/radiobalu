@@ -12,3 +12,8 @@ describe('playback owner',()=>{
  it('does not double count rebuffering',async()=>{const a=new Fake(),report=vi.fn(),c=new PlayerController(a,report);await c.play();a.handler('playing');a.handler('waiting');a.handler('playing');expect(report.mock.calls.filter(v=>v[0]==='playback_start')).toHaveLength(1)});
 });
 
+
+it('does not automatically retry an autoplay permission denial',async()=>{
+ vi.useFakeTimers();const a=new Fake(),c=new PlayerController(a);
+ try{a.play.mockRejectedValue(new DOMException('User gesture required','NotAllowedError'));await c.play();await vi.advanceTimersByTimeAsync(6000);expect(c.intent).toBe(false);expect(c.state$.value).toBe('error');expect(a.play).toHaveBeenCalledTimes(1)}finally{c.dispose();vi.useRealTimers()}
+});
