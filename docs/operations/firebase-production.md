@@ -31,13 +31,13 @@ RADIO_DEPLOY_PROJECT is already fixed to radiobalu-abaa4 in the workflow; do not
 
 ## Remaining project setup
 
-The Firebase SDK identifiers are preserved exactly. The public App Check Enterprise site key is still empty and intentionally blocks packaging. The profile also needs the inspected imageRepository, functionServiceAccount, ssrServiceAccount, active shareKeyId and retained public verification-key registry. Private signing/cursor/submission secrets belong only in the approved project secret store.
+The Firebase SDK identifiers are preserved exactly. The production profile is now complete with the registered App Check Enterprise key, verified image repository/runtime accounts and derived public signing registry. Private signing/cursor/submission secrets were created directly in Secret Manager, never in the profile. See [verified setup](../validation/production-backend-setup.md).
 
-Google project access is now confirmed and the GitHub authentication identity is configured. Billing, actual database/Storage location, application APIs/resources, Auth/App Check, runtime identities, deployment permissions and signing secrets still need configuration/verification before app deployment. europe-west1 remains a proposed profile region until inspection. No missing key, identity or resource was fabricated.
+Blaze billing is active. The owner approved europe-west1, and Firestore, Firebase Storage and the image registry were created there. Google identity and App Check registration are configured. The remaining scoped runtime/data and deployment-metadata IAM grants require approval of scripts/configure-production-runtime-iam.ps1; the combined IAM operation was rejected by automatic approval review and was not executed. Main deployment roles were subsequently found already present. Google sign-in/provider settings, administrator membership and alert delivery still need hosted validation.
 
 ## Build and deploy
 
-1. Complete and commit deployment/radiobalu.production.json.
+1. Approve/apply the remaining IAM plan, then commit the completed public deployment/radiobalu.production.json.
 2. Run Web verification with profile deployment/radiobalu.production.json.
 3. After successful verification, open Deploy Radio Balu production and enter that CI run ID and its full candidate commit SHA.
 4. Deployment uses radio-production and the selected project, then publishes Hosting last with pinned API/SSR revisions.
@@ -52,7 +52,7 @@ node scripts/verify-environment.mjs deployment/radiobalu.production.json product
 npm.cmd run package:release -- deployment/radiobalu.production.json
 ```
 
-With the currently missing site key, validation is expected to stop at the App Check error. Use a fresh candidate output directory when packaging.
+Production environment validation and a fresh local production package now pass. Commit the public profile and use a new clean CI verification run; a locally dirty artifact cannot be promoted. Use a fresh candidate output directory when packaging.
 
 ## Custom domain later
 

@@ -5,7 +5,7 @@
   "region": "europe-west1",
   "ssrService": "radiobalu-ssr",
   "testOnly": false,
-  "appCheckSiteKey": "",
+  "appCheckSiteKey": "6LdADD4uAAAAAPdd2ZHoIos-BD1YkMTMaU9CfP7y",
   "firebase": {
     "apiKey": "AIzaSyDyBxdOKKOGDVfr7cSfHpTRABJmk0zxWwU",
     "authDomain": "radiobalu-abaa4.firebaseapp.com",
@@ -15,5 +15,12 @@
     "appId": "1:565036617862:web:acd4dbd968adf2785c0107",
     "measurementId": "G-VDDJMXZQTK"
   },
-  "customDomainEnabled": false
+  "customDomainEnabled": false,
+  "functionServiceAccount": "radio-functions@radiobalu-abaa4.iam.gserviceaccount.com",
+  "ssrServiceAccount": "radio-renderer@radiobalu-abaa4.iam.gserviceaccount.com",
+  "shareKeyId": "v1",
+  "sharePublicKeys": {
+    "v1": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvirehLJHziTyCkZLNGctaJTOBlapRDIbLAsA505rw6I=\n-----END PUBLIC KEY-----\n"
+  },
+  "imageRepository": "europe-west1-docker.pkg.dev/radiobalu-abaa4/radio/ssr"
 }
