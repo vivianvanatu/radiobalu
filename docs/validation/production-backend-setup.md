@@ -13,19 +13,20 @@ Completed and read back:
 
 Validation: verify-environment production --remote passes; all26 deployment tests pass. A fresh production package compiled and its182-file inventory passed checksum/private-key scanning. The exact Firebase CLI dotenv parser successfully parsed the generated function environment and public key registry. The local artifact remains dirty because these changes have not been committed; use a new clean CI verification run before promotion. No app, scheduled function or custom-domain deployment was performed.
 
-## Pending IAM approval
+## IAM approved, applied and verified
 
 Automatic approval review rejected the earlier combined IAM grant attempt because it included persistent project deployment privileges, service-account impersonation and runtime secret access. That operation was not executed. Subsequent read-only inspection found the deploy account already has its primary deployment roles and project-level Service Account User (configured outside this rejected operation); no extra impersonation or deployment-admin grants are proposed now.
 
-The runtime account currently has no project data roles, no bindings on the three secrets and no object-user binding on the bucket. The renderer remains without project data/secret roles.
+After explicit owner approval on 2026-12-03, all10 scoped bindings below were applied and read back successfully. The renderer was separately checked and has no project data, bucket or secret bindings.
 
-Review the missing grants in scripts/configure-production-runtime-iam.ps1:
+Applied grants in scripts/configure-production-runtime-iam.ps1:
+
 - Backend runtime: roles/datastore.user and roles/firebaseauth.viewer on this project.
 - Backend runtime: roles/storage.objectUser on the single application media bucket.
 - Backend runtime: roles/secretmanager.secretAccessor on only the three named application secrets.
 - Deploy account: roles/firebasestorage.viewer (bucket/default-bucket metadata permissions; no object permissions) on this project.
 - Deploy account: roles/secretmanager.viewer on only those three secrets (metadata, not payload access).
 
-The script previews by default; -Apply requires the owner's approval of this exact plan. These grants are persistent and let the backend access app data/media and its signing/HMAC secrets. None has been applied by the rejected operation. No Owner/Editor grant or existing-policy removal is proposed.
+The script previews by default; the owner explicitly approved -Apply for this exact plan. The first approved attempt stopped at project verification because of a shared CLI quota limit, before changes. Setting --billing-project=radiobalu-abaa4 resolved that quota context; the same approved10 grants were then applied. The separate verification checked each binding without reading secret payloads. These grants are persistent and let the backend access app data/media and its three signing/HMAC secrets. No Owner/Editor role was granted and no existing policy was removed.
 
-The profile is now complete, but live deployment still needs these runtime/metadata grants and the remaining hosted acceptance checks. Google sign-in/provider settings, administrator membership and alert delivery were not validated by this profile/provisioning work.
+The production profile and the scoped runtime/metadata IAM setup are complete. No application deployment was performed. Use a fresh, clean production-profile CI build before deployment; hosted acceptance checks remain. Google sign-in/provider settings, administrator membership and alert delivery were not validated by this profile/provisioning work.

@@ -21,10 +21,10 @@ if(-not $Apply){
  return
 }
 # Apply only after the owner approves this exact scoped plan.
-$number=& $gcloud projects describe $project --format='value(projectNumber)' --quiet
+$number=& $gcloud projects describe $project --format='value(projectNumber)' --quiet --billing-project=radiobalu-abaa4
 if($LASTEXITCODE -ne 0 -or $number -ne '565036617862'){throw 'Production project verification failed'}
 foreach($arguments in $commands){
- & $gcloud @arguments --quiet --format=none
+ & $gcloud @arguments --quiet --format=none --billing-project=radiobalu-abaa4
  if($LASTEXITCODE -ne 0){throw ('IAM setup stopped at '+($arguments[0..2] -join ' '))}
 }
 Write-Output 'Missing scoped runtime/data and deployment-metadata permissions applied.'

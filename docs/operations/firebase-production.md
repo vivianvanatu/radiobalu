@@ -33,11 +33,11 @@ RADIO_DEPLOY_PROJECT is already fixed to radiobalu-abaa4 in the workflow; do not
 
 The Firebase SDK identifiers are preserved exactly. The production profile is now complete with the registered App Check Enterprise key, verified image repository/runtime accounts and derived public signing registry. Private signing/cursor/submission secrets were created directly in Secret Manager, never in the profile. See [verified setup](../validation/production-backend-setup.md).
 
-Blaze billing is active. The owner approved europe-west1, and Firestore, Firebase Storage and the image registry were created there. Google identity and App Check registration are configured. The remaining scoped runtime/data and deployment-metadata IAM grants require approval of scripts/configure-production-runtime-iam.ps1; the combined IAM operation was rejected by automatic approval review and was not executed. Main deployment roles were subsequently found already present. Google sign-in/provider settings, administrator membership and alert delivery still need hosted validation.
+Blaze billing is active. The owner approved europe-west1, and Firestore, Firebase Storage and the image registry were created there. Google identity and App Check registration are configured. The owner approved the scoped runtime/data and deployment-metadata IAM plan; all10 bindings were applied and verified. The renderer has no data/bucket/secret access. Main deployment roles were already present. Google sign-in/provider settings, administrator membership and alert delivery still need hosted validation.
 
 ## Build and deploy
 
-1. Approve/apply the remaining IAM plan, then commit the completed public deployment/radiobalu.production.json.
+1. Commit the completed public deployment/radiobalu.production.json and current workflow/script changes.
 2. Run Web verification with profile deployment/radiobalu.production.json.
 3. After successful verification, open Deploy Radio Balu production and enter that CI run ID and its full candidate commit SHA.
 4. Deployment uses radio-production and the selected project, then publishes Hosting last with pinned API/SSR revisions.
