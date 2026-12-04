@@ -2,7 +2,7 @@ import {mkdtempSync,cpSync,rmSync,readFileSync} from 'node:fs';import {tmpdir} f
 import {get} from 'node:http';
 // Node fetch may replace the Host header; use HTTP directly to exercise SSR validation.
 function hostRequest(url,host){return new Promise((resolve,reject)=>{
- const request=get(url,{headers:{host}},response=>{let body='';response.on('data',data=>body+=data);response.on('end',()=>resolve({status:response.statusCode,cache:response.headers['cache-control'],body}));response.on('error',reject)});
+ const request=get(url,{headers:{host,'x-forwarded-host':'untrusted.example','x-forwarded-proto':'https','x-forwarded-for':'192.0.2.1'}},response=>{let body='';response.on('data',data=>body+=data);response.on('end',()=>resolve({status:response.statusCode,cache:response.headers['cache-control'],body}));response.on('error',reject)});
  request.setTimeout(30000,()=>request.destroy(Error('SSR host check timed out')));request.on('error',reject);
 })}
 const root=resolve(process.argv[2]||'.release/candidate');verifyCandidate(root);
@@ -21,6 +21,8 @@ try{
  if(tagged.status!==200||tagged.cache!=='no-store'||!tagged.body.includes('Good music.'))throw Error('Firebase Hosting tagged SSR host failed');
  const foreign=await hostRequest(base+'/','fh-abcd---other-ew.a.run.app');
  if(foreign.status!==400)throw Error('Unconfigured Cloud Run host was accepted');
+ const missing=await hostRequest(base+'/not-a-radio-page','fh-95bd218873582da2---'+serviceHost);
+ if(missing.status!==404)throw Error('Proxy headers bypassed server route rendering');
  const admin=await fetch(base+'/admin/requests'),body=await admin.text();
  if(admin.status!==200||!admin.headers.get('x-robots-tag')?.includes('noindex')||admin.headers.get('cache-control')!=='no-store'||body.includes('SYNTHETIC_PRIVATE_UI_BODY'))throw Error('Private shell isolation failed');
  console.log('Standalone SSR smoke passed without workspace node_modules.');
