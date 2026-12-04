@@ -1,5 +1,6 @@
 import {mkdtempSync,cpSync,rmSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {resolve,join,dirname,basename} from 'node:path';import {spawn} from 'node:child_process';import {createServer} from 'node:net';import {verifyCandidate} from './verify-candidate.mjs';
 import {get} from 'node:http';
+import {assertHostedResponse} from './hosted-checks.mjs';
 // Node fetch may replace the Host header; use HTTP directly to exercise SSR validation.
 function hostRequest(url,host){return new Promise((resolve,reject)=>{
  const request=get(url,{headers:{host,'x-forwarded-host':'untrusted.example','x-forwarded-proto':'https','x-forwarded-for':'192.0.2.1'}},response=>{let body='';response.on('data',data=>body+=data);response.on('end',()=>resolve({status:response.statusCode,cache:response.headers['cache-control'],robots:response.headers['x-robots-tag'],body}));response.on('error',reject)});
@@ -25,6 +26,10 @@ try{
  if(missing.status!==404||missing.cache!=='no-store'||!missing.robots?.includes('noindex'))throw Error('Missing SSR route status/cache/noindex policy failed');
  const forged=await hostRequest(base+'/tracks/forged-reference','fh-95bd218873582da2---'+serviceHost);
  if(forged.status!==404||forged.cache!=='no-store'||!forged.robots?.includes('noindex'))throw Error('Forged track status/cache/noindex policy failed');
+ for(const [path,status]of [['/tracks/forged-reference',404],['/not-a-radio-page',404],['/admin',200],['/admin/requests',200]]){
+  const result=await hostRequest(base+path,'fh-95bd218873582da2---'+serviceHost);
+  await assertHostedResponse(new Response(result.body,{status:result.status,headers:{'cache-control':result.cache||'','x-robots-tag':result.robots||''}}),{path,status,mode:profile.mode,requireNoindex:true});
+ }
  const admin=await fetch(base+'/admin/requests'),body=await admin.text();
  if(admin.status!==200||!admin.headers.get('x-robots-tag')?.includes('noindex')||admin.headers.get('cache-control')!=='no-store'||body.includes('SYNTHETIC_PRIVATE_UI_BODY'))throw Error('Private shell isolation failed');
  console.log('Standalone SSR smoke passed without workspace node_modules.');
