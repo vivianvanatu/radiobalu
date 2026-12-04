@@ -6,7 +6,7 @@ import type {Config} from '../config.js';
 export function createApp(options:{config:Config;admin:AdminAccess;mount?:(app:Express)=>void}){
  const app=express();app.disable('x-powered-by');
  app.use((req,res,next)=>{
- res.locals['requestId']=randomUUID();res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');
+ res.locals['requestId']=randomUUID();res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');res.set('X-Robots-Tag','noindex,nofollow');
  const origin=req.get('origin');if(origin){if(!options.config.origins.includes(origin)){next(new ApiError(403,'ORIGIN_DENIED','This origin is not allowed'));return}res.set('Access-Control-Allow-Origin',origin);res.vary('Origin');}
  res.set('Access-Control-Allow-Headers','Authorization,Content-Type,If-Match,Idempotency-Key,X-Firebase-AppCheck,X-Upload-Token');res.set('Access-Control-Allow-Methods','GET,HEAD,POST,PATCH,PUT,OPTIONS');
  if(req.method==='OPTIONS'){res.sendStatus(204);return}next();

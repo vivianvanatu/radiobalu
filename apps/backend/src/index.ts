@@ -20,7 +20,7 @@ function getRuntime(){return runtime||=createRuntime()}
 export const api=onRequest({region,maxInstances:5,timeoutSeconds:30,secrets:[shareKey,cursorKey,submissionKey]},(req,res)=>{
  try{getRuntime().app(req,res)}catch{
  console.error('API configuration unavailable');
- res.set('Cache-Control','no-store').status(503).json({error:{code:'SERVICE_UNAVAILABLE',message:'Service temporarily unavailable'},requestId:randomUUID()});
+ res.set('Cache-Control','no-store').set('X-Robots-Tag','noindex,nofollow').status(503).json({error:{code:'SERVICE_UNAVAILABLE',message:'Service temporarily unavailable'},requestId:randomUUID()});
  }
 });
 export const ingestAirplays=onSchedule({schedule:'every 1 minutes',timeZone:'UTC',region,maxInstances:1,timeoutSeconds:60,retryCount:3,secrets:[shareKey,cursorKey]},async()=>{await getRuntime().ingest()});
