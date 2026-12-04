@@ -59,3 +59,7 @@ Production environment validation and a fresh local production package now pass.
 customDomainEnabled:false keeps API origins, SSR allowed hosts and canonical/social URLs on the Firebase project hosts, with noindex during project-URL testing. The backend still runs in production mode and shares the final production data; this is not a staging project. Analytics remains disabled.
 
 When ready, explicitly authorize domain cutover, set customDomainEnabled:true, set RADIO_PRODUCTION_TRANSITION_AUTHORIZED=true on radio-production, and build/test a new candidate. Then connect the actual domain using Firebase's generated DNS/TLS instructions. Hosting configuration alone does not change domain registration or DNS. See firebase-release.md and retention.md for rollback and data-retention requirements.
+
+## Functions discovery and runtime identity
+
+The runtime service account is a Firebase deployment parameter so discovery retains it before dotenv loading. Keep functionServiceAccount and the packaged RADIO_RUNTIME_SERVICE_ACCOUNT value aligned. See [runtime-account validation](../validation/functions-runtime-identity.md). A candidate built before this fix must be replaced with a fresh verified candidate; the deploy account does not need secret-policy administrator permission.
