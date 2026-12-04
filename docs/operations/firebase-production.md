@@ -63,3 +63,7 @@ When ready, explicitly authorize domain cutover, set customDomainEnabled:true, s
 ## Functions discovery and runtime identity
 
 The runtime service account is a Firebase deployment parameter so discovery retains it before dotenv loading. Keep functionServiceAccount and the packaged RADIO_RUNTIME_SERVICE_ACCOUNT value aligned. See [runtime-account validation](../validation/functions-runtime-identity.md). A candidate built before this fix must be replaced with a fresh verified candidate; the deploy account does not need secret-policy administrator permission.
+
+## Functions build-image cleanup
+
+The Functions build repository gcf-artifacts now has the versioned policy deployment/functions-artifact-cleanup.json in dry-run mode: proposed30-day deletion with the latest20 versions kept per package. This clears the pinned CLI cleanup setup check without deleting any images. The separate SSR repository radio is unchanged. See [cleanup validation](../validation/functions-artifact-cleanup.md); automatic deletion is not active.
