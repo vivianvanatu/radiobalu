@@ -2,13 +2,17 @@ import {AngularNodeAppEngine,createNodeRequestHandler,isMainModule,writeResponse
 import express from 'express';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {normalizeHostingHost} from './ssr-host';
 const browser=resolve(dirname(fileURLToPath(import.meta.url)),'../browser');
 const server=express();server.disable('x-powered-by');
 server.use(express.static(browser,{index:false,redirect:false,setHeaders:(res,path)=>{
  if(/\.html$/.test(path)){res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex')}
  else res.setHeader('Cache-Control',/-[A-Z0-9]{8}\.(?:js|css)$/.test(path)?'public,max-age=31536000,immutable':'public,max-age=3600');
 }}));
-const angular=new AngularNodeAppEngine({allowedHosts:(process.env["SSR_ALLOWED_HOSTS"]||"localhost,127.0.0.1,radiobalu.com,radiobalu-abaa4.web.app,radiobalu-abaa4.firebaseapp.com").split(","),trustProxyHeaders:false});
+const allowedHosts=(process.env["SSR_ALLOWED_HOSTS"]||"localhost,127.0.0.1,radiobalu.com,radiobalu-abaa4.web.app,radiobalu-abaa4.firebaseapp.com").split(",");
+// Match only Firebase's tag format on this service's explicitly configured hostname.
+server.use((req,_res,next)=>{req.headers.host=normalizeHostingHost(req.headers.host,allowedHosts);next()});
+const angular=new AngularNodeAppEngine({allowedHosts,trustProxyHeaders:false});
 server.use((req,res,next)=>{res.set('Cache-Control','no-store');angular.handle(req).then(response=>response?writeResponseToNodeResponse(response,res):next()).catch(next)});
 if(isMainModule(import.meta.url)){const port=process.env['PORT']||4001;server.listen(port,()=>console.log('Radio Balu SSR on http://localhost:'+port));}
 export const reqHandler=createNodeRequestHandler(server);
