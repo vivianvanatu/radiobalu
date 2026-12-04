@@ -13,7 +13,15 @@ const allowedHosts=(process.env["SSR_ALLOWED_HOSTS"]||"localhost,127.0.0.1,radio
 // Match only Firebase's tag format on this service's explicitly configured hostname.
 server.use((req,_res,next)=>{req.headers.host=normalizeHostingHost(req.headers.host,allowedHosts);discardProxyHeaders(req.headers);next()});
 const angular=new AngularNodeAppEngine({allowedHosts,trustProxyHeaders:false});
-server.use((req,res,next)=>{res.set('Cache-Control','no-store');angular.handle(req).then(response=>response?writeResponseToNodeResponse(response,res):next()).catch(next)});
+server.use((req,res,next)=>{
+ res.set('Cache-Control','no-store');
+ angular.handle(req).then(response=>{
+  if(!response)return next();
+  // Hosting headers are not sufficient for error responses from a rewritten service.
+  if(response.status>=400)response.headers.set('X-Robots-Tag','noindex,nofollow');
+  return writeResponseToNodeResponse(response,res);
+ }).catch(next);
+});
 if(isMainModule(import.meta.url)){const port=process.env['PORT']||4001;server.listen(port,()=>console.log('Radio Balu SSR on http://localhost:'+port));}
 export const reqHandler=createNodeRequestHandler(server);
 
